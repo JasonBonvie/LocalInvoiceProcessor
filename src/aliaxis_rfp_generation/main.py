@@ -48,7 +48,8 @@ class RFPExtraction(BaseModel):
 
 
 class RfpGenerationState(BaseModel):
-    rfp_path_s3_uri: str = "s3://crewai-fde/nicola/customer_aliaxis_rfp_automation/Marocco/AO OCE/CCTP EVAC cuisine.pdf"
+    # rfp_path_s3_uri: str = "s3://crewai-fde/nicola/customer_aliaxis_rfp_automation/Marocco/AO OCE/CCTP EVAC cuisine.pdf"
+    query: str = "Extract all product requests and specifications from the RFP document"
 
 
 class PoemFlow(Flow[RfpGenerationState]):
