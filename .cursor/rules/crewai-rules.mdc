@@ -1,0 +1,94 @@
+---
+alwaysApply: false
+---
+        "Clear description for what this tool is useful for, your agent will need this information to use it."
+    )
+    args_schema: Type[BaseModel] = MyCustomToolInput
+
+    def _run(self, argument: str) -> str:
+        # Implementation goes here
+        return "this is an example of a tool output, ignore it and move along."
+```
+
+### Crew Assembly
+- Define clear process types (sequential, hierarchical, flow)
+- Implement proper callbacks for monitoring
+- Use memory when needed for context retention
+- Use @CrewBase class to define agents and tasks and compose crew
+
+### Flows
+
+#### State Management
+
+- Consider using `@persist` decorator to persist state for flows.
+- Ensure that state is properly serialized and deserialized.
+
+### Environment Variables
+- Always use .env files for sensitive data
+- Never commit API keys to version control
+- Use os.getenv() with defaults
+
+## Testing Patterns
+- Place all tests in `tests/` directory
+
+### Unit Testing Agents
+```python
+def test_agent_creation():
+    agent = create_research_agent()
+    assert agent.role == "Senior Research Analyst"
+    assert agent.max_iter == 5
+```
+
+### Integration Testing Crews
+```python
+def test_crew_execution():
+    crew = create_test_crew()
+    result = crew.kickoff(inputs={"topic": "test"})
+    assert result is not None
+    assert "summary" in result
+```
+
+## Performance Considerations
+
+### Memory Management
+  - Be mindful of the memory footprint of agents and tasks.
+  - Avoid storing large amounts of data in agent memory.
+  - Release resources promptly after use.
+
+### Caching Strategies
+- Use embeddings for semantic search
+
+## Security Best Practices
+
+### Common Vulnerabilities
+  - Prompt injection attacks.
+  - Data breaches due to insecure storage of sensitive information.
+
+### Input Validation
+  - Validate all inputs from users and external sources.
+  - Sanitize inputs to prevent code injection attacks.
+  - Use regular expressions or validation libraries to enforce input constraints.
+
+### Secure API Communication
+  - Use HTTPS for all API communication.
+  - Validate API responses to prevent data corruption.
+  - Use secure authentication mechanisms for API access.
+
+## Common Pitfalls and Gotchas
+- **Frequent Mistakes:**
+  - Using overly complex prompts that are difficult to understand and maintain.
+  - Failing to handle errors and exceptions gracefully.
+  - Neglecting to validate inputs and outputs.
+  - Not monitoring and logging application behavior.
+- **Edge Cases:**
+  - Handling unexpected LLM responses.
+  - Dealing with rate limits and API errors.
+  - Managing long-running tasks.
+- **Version-Specific Issues:**
+  - Consult the CrewAI changelog for information about new features and bug fixes.
+- **Debugging Strategies:**
+  - Use logging to track application behavior. Enable verbose=True during development.
+  - Use a debugger to step through the code and inspect variables.
+  - Use print statements to debug simple issues.
+
+
