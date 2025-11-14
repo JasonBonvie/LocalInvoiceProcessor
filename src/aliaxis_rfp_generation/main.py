@@ -82,25 +82,6 @@ class PoemFlow(Flow[RfpGenerationState]):
 
         return chunks
 
-    @router(extract_pdf_data)
-    def route_flow(self):
-        a = randint(1, 10)
-
-        if a < 5:
-            return "proceed"
-        else:
-            return "stop"
-
-    @listen("proceed")
-    def proceed_execution(self):
-        """Proceed with the execution of the flow"""
-        pass
-
-    @listen("stop")
-    def stop_execution(self):
-        """Stop the execution of the flow"""
-        pass
-
     # @listen(extract_pdf_data)
     # def analyze_chunks(self, chunks):
     #     """Analyze each chunk to extract product requirements"""
