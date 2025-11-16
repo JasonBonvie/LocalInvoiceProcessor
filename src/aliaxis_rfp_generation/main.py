@@ -1,7 +1,4 @@
 #!/usr/bin/env python
-import json
-import os
-from random import randint
 from typing import List, Optional
 
 from crewai import LLM, Agent
@@ -10,16 +7,8 @@ from crewai.flow import Flow, listen, router, start
 # from aliaxis_rfp_generation.crews.poem_crew.poem_crew import PoemCrew
 from pydantic import BaseModel, Field
 
-from aliaxis_rfp_generation.tools.chunk_reader_tool import ChunkReaderTool
-from aliaxis_rfp_generation.tools.semantic_analysis_tool import SemanticAnalysisTool
 from aliaxis_rfp_generation.utils.detect_language import LanguageDetector
-
-# from aliaxis_rfp_generation.utils.openai_utils import create_openai_client
-from aliaxis_rfp_generation.utils.s3 import download_s3_file
-from aliaxis_rfp_generation.utils.unstructured_utils import (
-    chunk_elements,
-    extract_elements,
-)
+from aliaxis_rfp_generation.utils.unstructured_chunking import ChunkPdf
 
 
 class ProductRequest(BaseModel):
@@ -48,40 +37,31 @@ class RFPExtraction(BaseModel):
 
 
 class RfpGenerationState(BaseModel):
-    # rfp_path_s3_uri: str = "s3://crewai-fde/nicola/customer_aliaxis_rfp_automation/Marocco/AO OCE/CCTP EVAC cuisine.pdf"
-    query: str = "Extract all product requests and specifications from the RFP document"
+    rfp_path_s3_uri: str = "s3://crewai-fde/nicola/customer_aliaxis_rfp_automation/Marocco/AO OCE/CCTP EVAC cuisine.pdf"
+    # query: str = "Extract all product requests and specifications from the RFP document"
 
 
 class PoemFlow(Flow[RfpGenerationState]):
-    def __init__(self):
-        super().__init__()
-        # self.inner_state = InnerState()
-        # self.openai_client = create_openai_client()
-        self.language_detector = LanguageDetector()
-        self.output_dir = "tmp/chunks"
-        self.document_name = self.state.rfp_path_s3_uri.split("/")[-1].split(".")[0]
+    # def __init__(self):
+    #     super().__init__()
+    # self.inner_state = InnerState()
+    # self.openai_client = create_openai_client()
+    # self.language_detector = LanguageDetector()
+    # self.output_dir = "tmp/chunks"
+    # self.document_name = self.state.rfp_path_s3_uri.split("/")[-1].split(".")[0]
 
     @start()
     def extract_pdf_data(self):
         """Extract pdf downloading from s3 and chunking it into chunks"""
-        pdf_path = download_s3_file(self.state.rfp_path_s3_uri, local_dir="tmp")
-        detected_lang = self.language_detector.detect_language_from_pdf(pdf_path)
-        elements = extract_elements(pdf_path, languages=[detected_lang])
-        document_id = self.document_name
-        chunks = chunk_elements(elements, document_id=document_id)
-        os.makedirs(self.output_dir, exist_ok=True)
 
-        for chunk in chunks:
-            chunk_filename = (
-                f"{self.document_name}_chunk_{chunk.metadata.chunk_index}.json"
-            )
-            chunk_path = os.path.join(self.output_dir, chunk_filename)
+        # Initialize the chunk processor
+        chunk_processor = ChunkPdf()
 
-            # Save as JSON with both content and metadata
-            with open(chunk_path, "w", encoding="utf-8") as f:
-                json.dump(chunk.to_dict(), f, indent=2, ensure_ascii=False)
+        # Process the PDF and get chunks with full metadata
+        chunks = chunk_processor.chunk_pdf(self.state.rfp_path_s3_uri)
 
-        return chunks
+        print(f"Successfully processed {len(chunks)} chunks")
+        print(f"Chunks saved to: {chunk_processor.output_dir}")
 
     # @listen(extract_pdf_data)
     # def analyze_chunks(self, chunks):

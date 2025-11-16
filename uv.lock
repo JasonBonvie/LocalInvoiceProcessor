@@ -159,6 +159,7 @@ source = { editable = "." }
 dependencies = [
     { name = "boto3" },
     { name = "crewai", extra = ["tools"] },
+    { name = "markdownify" },
     { name = "qdrant-client" },
     { name = "unstructured", extra = ["pdf"] },
     { name = "unstructured-inference" },
@@ -167,7 +168,8 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "boto3", specifier = ">=1.40.64" },
-    { name = "crewai", extras = ["tools"], specifier = "==1.4.1" },
+    { name = "crewai", extras = ["tools"], specifier = "==1.5.0" },
+    { name = "markdownify", specifier = ">=1.2.0" },
     { name = "qdrant-client", specifier = ">=1.7.0" },
     { name = "unstructured", extras = ["pdf"], specifier = ">=0.18.15" },
     { name = "unstructured-inference", specifier = ">=1.0.5" },
@@ -734,7 +736,7 @@ wheels = [
 
 [[package]]
 name = "crewai"
-version = "1.4.1"
+version = "1.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "appdirs" },
@@ -762,9 +764,9 @@ dependencies = [
     { name = "tomli-w" },
     { name = "uv" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0d/e6/141baf7b6fe5fc6949932d31dc912f40a44fadba447cd2b7d0a8c8ba7d26/crewai-1.4.1.tar.gz", hash = "sha256:d69ee0a89a51e2a014e2ff155a51ada8ba29bef1da711edfc4f98c14d596f0fa", size = 3998794, upload-time = "2025-11-07T19:21:12.412Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1c/35/f6c4638d6168a3140e44f3e8310c8d68e285bd8bafda477fe3e683a60287/crewai-1.5.0.tar.gz", hash = "sha256:c79b6aaff3009693227349fb5d20de834cbded2a90f9ad37226b2826a21a8554", size = 4055216, upload-time = "2025-11-16T02:07:32.014Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6f/f1/10dad17418dcd8d8204ec8e7f9818e12a669e00b8dd28f359a838b6b3417/crewai-1.4.1-py3-none-any.whl", hash = "sha256:e1aff382717b3a1279d27754a68cb3c37b5ae9bc74cfba3e96019f96b17b929d", size = 614090, upload-time = "2025-11-07T19:21:10.539Z" },
+    { url = "https://files.pythonhosted.org/packages/f8/dc/386b779cf70ebe59402c1ccaaaa94c17f4781779e04514ef508f22614c85/crewai-1.5.0-py3-none-any.whl", hash = "sha256:8d2dfbe738a3614bcc3fa32cca854bfc7c82369a7cedf63f5e95312621af64ea", size = 631518, upload-time = "2025-11-16T02:07:30.087Z" },
 ]
 
 [package.optional-dependencies]
@@ -774,7 +776,7 @@ tools = [
 
 [[package]]
 name = "crewai-tools"
-version = "1.4.1"
+version = "1.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
@@ -788,9 +790,9 @@ dependencies = [
     { name = "tiktoken" },
     { name = "youtube-transcript-api" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ef/c4/947b42309dd71b0fdcda718c0e4d4ce02aa71417a4eda769e80b62256d6d/crewai_tools-1.4.1.tar.gz", hash = "sha256:14ed3406d088dc20c9635ce6344702d42db0b585cd6b30e5c5ade5cbe90309d1", size = 792294, upload-time = "2025-11-07T19:21:15.844Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/22/90/7a7482c981388fcb7b559f17b8978f4fcb7a74788ceb737b10b65f6370db/crewai_tools-1.5.0.tar.gz", hash = "sha256:ca9114b656bad1de20e7a2ad543ec2f2f5232ed18fbf0a72f05daa0a7c9ced12", size = 792326, upload-time = "2025-11-16T02:07:35.258Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/aa/a1/54c5bea606759d070add502d6514d4254d19b9aedcececa30008f685ff27/crewai_tools-1.4.1-py3-none-any.whl", hash = "sha256:fb1280eb901a857c54729001d7100cbf7d6834b02b6df481f28b975b625803c2", size = 755009, upload-time = "2025-11-07T19:21:14.025Z" },
+    { url = "https://files.pythonhosted.org/packages/29/50/55417b1ed9ff560d5d652b4d815aa1b8b9743f83c61252fe3518747e727d/crewai_tools-1.5.0-py3-none-any.whl", hash = "sha256:4a6bd29aed3ca886c83adb562a49f75d00e3f9f157f8d9134cdd9598f7d30bff", size = 755066, upload-time = "2025-11-16T02:07:33.519Z" },
 ]
 
 [[package]]
@@ -1967,6 +1969,19 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/5b/f5/4ec618ed16cc4f8fb3b701563655a69816155e79e24a17b651541804721d/markdown_it_py-4.0.0.tar.gz", hash = "sha256:cb0a2b4aa34f932c007117b194e945bd74e0ec24133ceb5bac59009cda1cb9f3", size = 73070, upload-time = "2025-08-11T12:57:52.854Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/94/54/e7d793b573f298e1c9013b8c4dade17d481164aa517d1d7148619c2cedbf/markdown_it_py-4.0.0-py3-none-any.whl", hash = "sha256:87327c59b172c5011896038353a81343b6754500a08cd7a4973bb48c6d578147", size = 87321, upload-time = "2025-08-11T12:57:51.923Z" },
+]
+
+[[package]]
+name = "markdownify"
+version = "1.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "beautifulsoup4" },
+    { name = "six" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/83/1b/6f2697b51eaca81f08852fd2734745af15718fea10222a1d40f8a239c4ea/markdownify-1.2.0.tar.gz", hash = "sha256:f6c367c54eb24ee953921804dfe6d6575c5e5b42c643955e7242034435de634c", size = 18771, upload-time = "2025-08-09T17:44:15.302Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6a/e2/7af643acb4cae0741dffffaa7f3f7c9e7ab4046724543ba1777c401d821c/markdownify-1.2.0-py3-none-any.whl", hash = "sha256:48e150a1c4993d4d50f282f725c0111bd9eb25645d41fa2f543708fd44161351", size = 15561, upload-time = "2025-08-09T17:44:14.074Z" },
 ]
 
 [[package]]

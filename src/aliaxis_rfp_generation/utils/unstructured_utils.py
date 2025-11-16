@@ -1,40 +1,85 @@
 import uuid
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from unstructured.chunking.title import chunk_by_title
-from unstructured.documents.elements import Element
+from unstructured.documents.elements import Element, ElementMetadata
 from unstructured.partition.pdf import partition_pdf
 
 
 class ChunkMetadata:
-    """Metadata for a chunk following the hybrid chunking strategy."""
+    """
+    Enhanced metadata for a chunk that combines native Unstructured metadata
+    with custom fields for vector search and retrieval.
+    """
 
     def __init__(
         self,
         chunk_id: str,
         document_id: str,
-        page_numbers: List[int],
-        section_hierarchy: List[str],
         chunk_index: int,
-        element_ids: List[str],
+        native_metadata: ElementMetadata,
+        page_numbers: Optional[List[int]] = None,
+        section_hierarchy: Optional[List[str]] = None,
     ):
+        # Custom fields
         self.chunk_id = chunk_id
         self.document_id = document_id
-        self.page_numbers = page_numbers
-        self.section_hierarchy = section_hierarchy
         self.chunk_index = chunk_index
-        self.element_ids = element_ids
+
+        # Native Unstructured metadata
+        self.native_metadata = native_metadata
+
+        # Extracted fields (with fallbacks)
+        self.page_numbers = page_numbers or []
+        self.section_hierarchy = section_hierarchy or []
 
     def to_dict(self) -> Dict[str, Any]:
-        """Convert metadata to dictionary format."""
-        return {
-            "chunk_id": self.chunk_id,
-            "document_id": self.document_id,
-            "page_numbers": self.page_numbers,
-            "section_hierarchy": self.section_hierarchy,
-            "chunk_index": self.chunk_index,
-            "element_ids": self.element_ids,
-        }
+        """Convert metadata to dictionary format, combining custom and native fields."""
+        # Start with native metadata
+        metadata_dict = {}
+
+        # Add native metadata fields if they exist
+        if self.native_metadata:
+            native_fields = [
+                "filename",
+                "file_directory",
+                "filetype",
+                "last_modified",
+                "page_number",
+                "languages",
+                "parent_id",
+                "category_depth",
+                "is_continuation",
+                "detection_class_prob",
+            ]
+
+            for field in native_fields:
+                value = getattr(self.native_metadata, field, None)
+                if value is not None:
+                    metadata_dict[field] = value
+
+            # Handle coordinates separately (convert to serializable format)
+            if (
+                hasattr(self.native_metadata, "coordinates")
+                and self.native_metadata.coordinates
+            ):
+                metadata_dict["coordinates"] = {
+                    "points": self.native_metadata.coordinates.points,
+                    "system": getattr(self.native_metadata.coordinates, "system", None),
+                }
+
+        # Add custom fields
+        metadata_dict.update(
+            {
+                "chunk_id": self.chunk_id,
+                "document_id": self.document_id,
+                "chunk_index": self.chunk_index,
+                "page_numbers": self.page_numbers,
+                "section_hierarchy": self.section_hierarchy,
+            }
+        )
+
+        return metadata_dict
 
 
 class Chunk:
@@ -50,106 +95,106 @@ class Chunk:
 
 
 def extract_elements(
-    pdf_path: str, languages: List[str] = ["eng"], strategy: str = "auto"
+    pdf_path: str,
+    languages: List[str] = ["eng"],
+    strategy: str = "auto",
+    include_page_breaks: bool = True,
+    infer_table_structure: bool = True,
+    extract_images_in_pdf: bool = True,
+    extract_image_block_types: Optional[List[str]] = ["Image", "Table"],
+    extract_forms: bool = False,
 ) -> List[Element]:
     """
-    Extracts elements from a PDF file using the unstructured library.
+    Extracts elements from a PDF file using the unstructured library with enhanced metadata.
 
     Strategy options:
     - "auto": Automatically determines best strategy based on document
     - "fast": Quick extraction without OCR (text-based PDFs only)
-    - "hi_res": Uses OCR for better accuracy (needed for scanned PDFs)
+    - "hi_res": Uses OCR and layout detection for better accuracy (needed for scanned PDFs)
     - "ocr_only": Forces OCR on all content
 
     Args:
         pdf_path: The path to the PDF file.
         languages: A list of language codes for the document.
         strategy: The extraction strategy to use (default: "auto").
+        include_page_breaks: Include page break elements in output.
+        infer_table_structure: Whether to infer table structures (only works with hi_res strategy).
+        extract_images_in_pdf: Whether to extract images from the PDF (requires hi_res strategy).
+        extract_image_block_types: Types of image blocks to extract (e.g., ["Image", "Table"]).
+        extract_forms: Whether to extract form data.
 
     Returns:
-        A list of Element objects from the PDF.
+        A list of Element objects from the PDF with rich metadata.
     """
-    return partition_pdf(filename=pdf_path, strategy=strategy, languages=languages)
+    # Note: partition_pdf handles metadata internally - there's no 'include_metadata' parameter
+    return partition_pdf(
+        filename=pdf_path,
+        strategy=strategy,
+        languages=languages,
+        include_page_breaks=include_page_breaks,
+        infer_table_structure=infer_table_structure,
+        extract_images_in_pdf=extract_images_in_pdf,
+        extract_image_block_types=extract_image_block_types,
+        extract_forms=extract_forms,
+        extract_image_block_to_payload=True,
+    )
 
 
-def _extract_section_hierarchy(chunk_element: Element) -> List[str]:
+def _extract_metadata_from_chunk(chunk_element: Element) -> tuple[List[int], List[str]]:
     """
-    Extract section hierarchy from a chunk by analyzing its original elements.
+    Extract page numbers and section hierarchy from a chunk using native metadata.
 
     Args:
         chunk_element: A chunked element (CompositeElement or Table)
 
     Returns:
-        A list of section titles in hierarchical order
-    """
-    hierarchy = []
-
-    # Access original elements that were combined to form this chunk
-    if hasattr(chunk_element.metadata, "orig_elements"):
-        orig_elements = chunk_element.metadata.orig_elements
-        if orig_elements:
-            # Extract Title elements to build hierarchy
-            for elem in orig_elements:
-                if elem.category == "Title":
-                    hierarchy.append(elem.text)
-
-    return hierarchy
-
-
-def _extract_page_numbers(chunk_element: Element) -> List[int]:
-    """
-    Extract unique page numbers from a chunk's original elements.
-
-    Args:
-        chunk_element: A chunked element (CompositeElement or Table)
-
-    Returns:
-        A sorted list of unique page numbers
+        A tuple of (page_numbers, section_hierarchy)
     """
     page_numbers = set()
+    section_hierarchy = []
 
-    # Access original elements
-    if hasattr(chunk_element.metadata, "orig_elements"):
-        orig_elements = chunk_element.metadata.orig_elements
-        if orig_elements:
-            for elem in orig_elements:
-                if hasattr(elem.metadata, "page_number") and elem.metadata.page_number:
-                    page_numbers.add(elem.metadata.page_number)
-
-    # Fallback to chunk's own page_number if no orig_elements
-    if not page_numbers and hasattr(chunk_element.metadata, "page_number"):
-        if chunk_element.metadata.page_number:
+    # First, check chunk's own metadata
+    if hasattr(chunk_element, "metadata") and chunk_element.metadata:
+        # Extract page number from chunk
+        if (
+            hasattr(chunk_element.metadata, "page_number")
+            and chunk_element.metadata.page_number
+        ):
             page_numbers.add(chunk_element.metadata.page_number)
 
-    return sorted(list(page_numbers))
+        # Extract section info if available
+        if (
+            hasattr(chunk_element.metadata, "section")
+            and chunk_element.metadata.section
+        ):
+            section_hierarchy.append(chunk_element.metadata.section)
 
+    # Then check original elements if available
+    if (
+        hasattr(chunk_element.metadata, "orig_elements")
+        and chunk_element.metadata.orig_elements
+    ):
+        for elem in chunk_element.metadata.orig_elements:
+            # Page numbers
+            if hasattr(elem.metadata, "page_number") and elem.metadata.page_number:
+                page_numbers.add(elem.metadata.page_number)
 
-def _extract_element_ids(chunk_element: Element) -> List[str]:
-    """
-    Extract element IDs from a chunk's original elements.
+            # Build section hierarchy from titles and headers
+            if elem.category in ["Title", "Header"]:
+                # Check for parent_id to maintain hierarchy
+                if hasattr(elem.metadata, "parent_id") and elem.metadata.parent_id:
+                    # This is a sub-section
+                    section_hierarchy.append(elem.text)
+                else:
+                    # This is a top-level section
+                    section_hierarchy = [elem.text]  # Reset hierarchy
 
-    Args:
-        chunk_element: A chunked element (CompositeElement or Table)
+            # Also check for explicit section metadata
+            if hasattr(elem.metadata, "section") and elem.metadata.section:
+                if elem.metadata.section not in section_hierarchy:
+                    section_hierarchy.append(elem.metadata.section)
 
-    Returns:
-        A list of element IDs
-    """
-    element_ids = []
-
-    # Access original elements
-    if hasattr(chunk_element.metadata, "orig_elements"):
-        orig_elements = chunk_element.metadata.orig_elements
-        if orig_elements:
-            for elem in orig_elements:
-                if hasattr(elem, "id") and elem.id:
-                    element_ids.append(elem.id)
-
-    # Fallback to chunk's own ID if no orig_elements
-    if not element_ids and hasattr(chunk_element, "id"):
-        if chunk_element.id:
-            element_ids.append(chunk_element.id)
-
-    return element_ids
+    return sorted(list(page_numbers)), section_hierarchy
 
 
 def chunk_elements(
@@ -201,19 +246,17 @@ def chunk_elements(
         # Generate unique chunk ID
         chunk_id = str(uuid.uuid4())
 
-        # Extract metadata from the chunk
-        page_numbers = _extract_page_numbers(chunk_element)
-        section_hierarchy = _extract_section_hierarchy(chunk_element)
-        element_ids = _extract_element_ids(chunk_element)
+        # Extract metadata using native fields
+        page_numbers, section_hierarchy = _extract_metadata_from_chunk(chunk_element)
 
-        # Create metadata object
+        # Create metadata object with native metadata preserved
         metadata = ChunkMetadata(
             chunk_id=chunk_id,
             document_id=document_id,
+            chunk_index=idx,
+            native_metadata=chunk_element.metadata,
             page_numbers=page_numbers,
             section_hierarchy=section_hierarchy,
-            chunk_index=idx,
-            element_ids=element_ids,
         )
 
         # Create chunk object
@@ -221,20 +264,3 @@ def chunk_elements(
         chunks.append(chunk)
 
     return chunks
-
-
-def chunk_text(pdf_path: str, languages: List[str] = ["eng"]) -> List[str]:
-    """
-    Chunks the given PDF using unstructured.
-    This is kept for backward compatibility - returns only text content.
-
-    Args:
-        pdf_path: The path to the PDF file.
-        languages: A list of language codes for the document.
-
-    Returns:
-        A list of text chunks (without metadata).
-    """
-    elements = extract_elements(pdf_path, languages)
-    chunks = chunk_elements(elements)
-    return [chunk.content for chunk in chunks]
