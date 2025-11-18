@@ -1,47 +1,50 @@
 #!/usr/bin/env python
-from typing import List, Optional
+import json
+import os
+from typing import List
 
 from crewai import LLM, Agent
-from crewai.flow import Flow, listen, router, start
+from crewai.flow import Flow, listen, start
 
-# from aliaxis_rfp_generation.crews.poem_crew.poem_crew import PoemCrew
+# from crewai.rag.qdrant.config import QdrantConfig
+from crewai_tools import QdrantVectorSearchTool
+from crewai_tools.tools.qdrant_vector_search_tool.qdrant_search_tool import QdrantConfig
 from pydantic import BaseModel, Field
 
-from aliaxis_rfp_generation.utils.detect_language import LanguageDetector
+from aliaxis_rfp_generation.prompt_templates import (
+    EXTRACTION_TASK_PROMPT,
+    PLAN_GENERATION_PROMPT,
+)
+
+# from aliaxis_rfp_generation.crews.extraction_agent.extraction_agent import (
+#     ExtractionAgent,
+# )
 from aliaxis_rfp_generation.utils.unstructured_chunking import ChunkPdf
 
 
 class ProductRequest(BaseModel):
     product_name: str = Field(description="Product name in original language")
-    category: str = Field(
-        description="Product category (e.g., plumbing, electrical, structural)"
-    )
+    product_description: str = Field(description="Product type in original language")
     specifications: List[str] = Field(description="All technical specifications")
     requirements: List[str] = Field(
         description="Performance and compliance requirements"
     )
-    materials: Optional[List[str]] = Field(description="Materials mentioned")
-    dimensions: Optional[List[str]] = Field(description="Dimensional specifications")
-    description: str = Field(description="Complete description in original language")
-    context: str = Field(description="Usage context or installation location")
-    page_reference: List[int] = Field(description="Page numbers where found")
 
 
 class RFPExtraction(BaseModel):
     document_id: str
     products: List[ProductRequest]
-    extraction_notes: Optional[str] = Field(
-        description="Any ambiguities or partial specifications noted"
-    )
     # routing_options: Literal["continue", "stop"] = Field(default="", description="Whether to continue or stop the extraction process")
 
 
 class RfpGenerationState(BaseModel):
-    rfp_path_s3_uri: str = "s3://crewai-fde/nicola/customer_aliaxis_rfp_automation/Marocco/AO OCE/CCTP EVAC cuisine.pdf"
+    rfp_path_s3_uri: str = "s3://crewai-fde/nicola/customer_aliaxis_rfp_automation/Germany/Willich, Industriestraße und Stichwege/LV-Baustoffe.pdf"
+    extraction_plan: str = ""
+    extraction_results: str = ""
     # query: str = "Extract all product requests and specifications from the RFP document"
 
 
-class PoemFlow(Flow[RfpGenerationState]):
+class RFPGenerationFlow(Flow[RfpGenerationState]):
     # def __init__(self):
     #     super().__init__()
     # self.inner_state = InnerState()
@@ -50,72 +53,91 @@ class PoemFlow(Flow[RfpGenerationState]):
     # self.output_dir = "tmp/chunks"
     # self.document_name = self.state.rfp_path_s3_uri.split("/")[-1].split(".")[0]
 
-    @start()
-    def extract_pdf_data(self):
-        """Extract pdf downloading from s3 and chunking it into chunks"""
+    qdrant_tool = QdrantVectorSearchTool(
+        qdrant_config=QdrantConfig(
+            qdrant_url=os.getenv("QDRANT_URL"),
+            qdrant_api_key=os.getenv("QDRANT_API_KEY"),
+            collection_name=os.getenv("QDRANT_COLLECTION_NAME"),
+        )
+    )
 
-        # Initialize the chunk processor
-        chunk_processor = ChunkPdf()
+    # @start()
+    # def extract_pdf_data(self):
+    #     """Extract pdf downloading from s3 and chunking it into chunks"""
 
-        # Process the PDF and get chunks with full metadata
-        chunks = chunk_processor.chunk_pdf(self.state.rfp_path_s3_uri)
+    #     # Initialize the chunk processor
+    #     chunk_processor = ChunkPdf()
 
-        print(f"Successfully processed {len(chunks)} chunks")
-        print(f"Chunks saved to: {chunk_processor.output_dir}")
+    #     # Process the PDF and get chunks with full metadata
+    #     chunks = chunk_processor.chunk_pdf(self.state.rfp_path_s3_uri)
+
+    #     print(f"Successfully processed {len(chunks)} chunks")
+    #     print(f"Chunks saved to: {chunk_processor.output_dir}")
+
+    #     return chunks
 
     # @listen(extract_pdf_data)
-    # def analyze_chunks(self, chunks):
-    #     """Analyze each chunk to extract product requirements"""
-    #     all_extractions = []
+    @start()
+    def analyze_chunks(self):
+        """Analyze each chunk to extract product requirements"""
 
-    #     chunk_reader_agent = Agent(
-    #         role="RFP Product Requirements Analyst",
-    #         goal="Extract all product requests and specifications from RFP document chunks",
-    #         tools=[ChunkReaderTool(), SemanticAnalysisTool()],
-    #         backstory="Expert in analyzing procurement documents and identifying product requirements",
-    #     )
+        # Detect language from first chunk (you can enhance this with a language detection tool)
+        language = "German"  # Default, can be made dynamic based on content
 
-    #     # Process each chunk
-    #     for chunk in chunks:
-    #         chunk_dict = chunk.to_dict()
+        # Process each chunk using the hierarchical crew
+        # Load the JSON file content first
+        with open("tmp/chunks/LV-Baustoffe_chunk_0.json", "r", encoding="utf-8") as f:
+            chunk_data = json.load(f)
 
-    #         query = f"""
-    #         Analyze this RFP chunk and extract ALL product requests with their complete specifications.
+        llm = LLM(
+            model="anthropic/claude-sonnet-4-5",
+            api_key=os.getenv("ANTHROPIC_API_KEY"),
+            temperature=0.3,
+            max_tokens=4096,
+        )
+        response = llm.call(
+            # f"Generate a plan to extract product requirements from the following chunks: {chunk_data} considering the original language of the document: {language}"
+            PLAN_GENERATION_PROMPT.format(language=language, chunk_data=chunk_data)
+        )
+        print(response)
+        self.state.extraction_plan = response
 
-    #         Use the chunk_reader tool to parse this chunk data: {json.dumps(chunk_dict)}
+        # Save the extraction plan to a file
+        output_dir = "tmp"
+        os.makedirs(output_dir, exist_ok=True)
+        with open(
+            os.path.join(output_dir, "extraction_plan.md"), "w", encoding="utf-8"
+        ) as f:
+            f.write(response)
 
-    #         After parsing, extract:
-    #         1. EVERY product, material, equipment, or system mentioned
-    #         2. Complete technical specifications for each
-    #         3. All requirements (performance, compliance, design)
-    #         4. Original language and technical terminology
-    #         5. Context where each product will be used
+        rfp_extraction_agent = Agent(
+            role="Product Requirements Analyst",
+            goal="Identify and match RFP product requirements with catalogue items",
+            backstory="Expert in analyzing technical specifications and matching products based on compliance requirements.",
+            verbose=True,
+            tools=[self.qdrant_tool],
+        )
 
-    #         Focus areas:
-    #         - Hygiene/sanitary equipment specifications
-    #         - Construction materials and methods
-    #         - Performance and maintenance requirements
-    #         - Any standards or certifications mentioned
+        task = EXTRACTION_TASK_PROMPT.format(
+            plan=self.state.extraction_plan, chunk_data=chunk_data
+        )
 
-    #         Be exhaustive - even partially described products should be captured.
-    #         """
+        result = rfp_extraction_agent.kickoff(task)
 
-    #         result = chunk_reader_agent.kickoff(query, response_format=RFPExtraction)
-    #         print(
-    #             f"Extraction results for chunk {chunk.metadata.chunk_index}: {result.pydantic}"
-    #         )
-    #         all_extractions.append(result.pydantic)
+        print("extarction_results: ", result)
 
-    #     return all_extractions
+        self.state.extraction_results = result
+
+        return self.state.model_dump()
 
 
 def kickoff():
-    poem_flow = PoemFlow()
+    poem_flow = RFPGenerationFlow(tracing=True)
     poem_flow.kickoff()
 
 
 def plot():
-    poem_flow = PoemFlow()
+    poem_flow = RFPGenerationFlow()
     poem_flow.plot()
 
 
