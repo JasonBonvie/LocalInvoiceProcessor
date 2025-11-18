@@ -89,13 +89,14 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
         with open("tmp/chunks/LV-Baustoffe_chunk_0.json", "r", encoding="utf-8") as f:
             chunk_data = json.load(f)
 
-        llm = LLM(
-            model="anthropic/claude-sonnet-4-5",
+        llm_planning = LLM(
+            # model="anthropic/claude-sonnet-4-5",
+            model="anthropic/claude-haiku-4-5",
             api_key=os.getenv("ANTHROPIC_API_KEY"),
             temperature=0.3,
             max_tokens=4096,
         )
-        response = llm.call(
+        response = llm_planning.call(
             # f"Generate a plan to extract product requirements from the following chunks: {chunk_data} considering the original language of the document: {language}"
             PLAN_GENERATION_PROMPT.format(language=language, chunk_data=chunk_data)
         )
@@ -110,12 +111,20 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
         ) as f:
             f.write(response)
 
+        llm_extraction = LLM(
+            model="anthropic/claude-sonnet-4-5",
+            api_key=os.getenv("ANTHROPIC_API_KEY"),
+            temperature=0.3,
+            max_tokens=4096,
+        )
+
         rfp_extraction_agent = Agent(
             role="Product Requirements Analyst",
             goal="Identify and match RFP product requirements with catalogue items",
             backstory="Expert in analyzing technical specifications and matching products based on compliance requirements.",
             verbose=True,
             tools=[self.qdrant_tool],
+            llm=llm_extraction,
         )
 
         task = EXTRACTION_TASK_PROMPT.format(
