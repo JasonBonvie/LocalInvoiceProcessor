@@ -11,6 +11,7 @@ from crewai_tools import QdrantVectorSearchTool
 from crewai_tools.tools.qdrant_vector_search_tool.qdrant_search_tool import QdrantConfig
 from pydantic import BaseModel, Field
 
+from aliaxis_rfp_generation.guardrail import OpikGuardrail
 from aliaxis_rfp_generation.prompt_templates import (
     EXTRACTION_TASK_PROMPT,
     PLAN_GENERATION_PROMPT,
@@ -53,12 +54,14 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
     # self.output_dir = "tmp/chunks"
     # self.document_name = self.state.rfp_path_s3_uri.split("/")[-1].split(".")[0]
 
+    opik_guardrail = OpikGuardrail()
+
     qdrant_tool = QdrantVectorSearchTool(
         qdrant_config=QdrantConfig(
             qdrant_url=os.getenv("QDRANT_URL"),
-            qdrant_api_key=os.getenv("QDRANT_API_KEY"),
+            qdrant_api_key=os.getenv("QDRANT_KEY"),
             collection_name=os.getenv("QDRANT_COLLECTION_NAME"),
-        )
+        ),
     )
 
     # @start()
@@ -81,11 +84,8 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
     def analyze_chunks(self):
         """Analyze each chunk to extract product requirements"""
 
-        # Detect language from first chunk (you can enhance this with a language detection tool)
         language = "German"  # Default, can be made dynamic based on content
 
-        # Process each chunk using the hierarchical crew
-        # Load the JSON file content first
         with open("tmp/chunks/LV-Baustoffe_chunk_0.json", "r", encoding="utf-8") as f:
             chunk_data = json.load(f)
 
@@ -103,7 +103,6 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
         print(response)
         self.state.extraction_plan = response
 
-        # Save the extraction plan to a file
         output_dir = "tmp"
         os.makedirs(output_dir, exist_ok=True)
         with open(
@@ -124,6 +123,10 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
             backstory="Expert in analyzing technical specifications and matching products based on compliance requirements.",
             verbose=True,
             tools=[self.qdrant_tool],
+            guardrail=self.opik_guardrail.create_guardrail_function(
+                chunk_text=chunk_data,
+                extraction_plan=self.state.extraction_plan,
+            ),
             llm=llm_extraction,
         )
 

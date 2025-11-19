@@ -12,6 +12,7 @@ dependencies = [
     "qdrant-client>=1.7.0",
     "markdownify>=1.2.0",
     "fastembed>=0.7.3",
+    "opik>=1.9.18",
 ]
 
 [project.scripts]

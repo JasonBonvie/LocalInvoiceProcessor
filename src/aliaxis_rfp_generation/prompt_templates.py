@@ -274,24 +274,24 @@ For every item processed, output must include (adapt these field names to {langu
 ```
 [Item ID field name in {language}]: [generated identifier]
 [Item Description field name in {language}]: [extracted description in {language}]
-[Extracted Specifications field name in {language}]: {
+[Extracted Specifications field name in {language}]: {{
   [key specification categories in {language} with values]
-}
-[Requirement Classification field name in {language}]: {
+}}
+[Requirement Classification field name in {language}]: {{
   [STRICT label in {language}]: [list in {language}]
   [PREFERRED label in {language}]: [list in {language}]
   [FLEXIBLE label in {language}]: [list in {language}]
-}
+}}
 [Search Query field name in {language}]: [query used - IN {language}]
 [Search Filters field name in {language}]: [filters applied - labels in {language}]
 [Catalogue Matches field name in {language}]: [
-  {
+  {{
     [product_id field in {language}]: [...]
     [match_type field in {language}]: [FULL/PARTIAL/NONE - translated to {language}]
     [confidence field in {language}]: [HIGH/MEDIUM/LOW - translated to {language}]
     [matched_specs field in {language}]: [list in {language}]
     [gaps field in {language}]: [list in {language}]
-  }
+  }}
 ]
 [Notes field in {language}]: [any relevant observations in {language}]
 ```

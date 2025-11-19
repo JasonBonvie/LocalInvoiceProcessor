@@ -1,282 +1,229 @@
-# PROCESSING STRATEGY FOR RFP CHUNK EXTRACTION
-
-## SECTION 1: CHUNK OVERVIEW
-
-**Document Type and Structure:**
-This is a German construction procurement document (Leistungsverzeichnis/LV - Service Specification List) from Depenbrock Bau GmbH & Co. KG. It represents a formal RFP for civil engineering work, specifically for wastewater infrastructure (Schmutzwasserkanäle und -leitungen) in Willich, Germany.
-
-The document is structured as:
-- Header section with project identification (Project: 137125031)
-- Introductory general requirements
-- Material specification section for PE-HD (Polyethylen hoher Dichte) pipes
-- Dense technical prose with embedded standards references
-- This appears to be page 30 of 103, indicating this is a fragment of a larger specification
-
-Information is organized in continuous prose paragraphs rather than line-item tables, with technical requirements embedded within flowing text. The chunk ends mid-sentence ("damit"), confirming this is an incomplete section.
-
-**Language and Terminology:**
-- Primary language: German (technical/legal construction terminology)
-- Key abbreviations: PE-HD (Polyethylen hoher Dichte), ATV (Abwassertechnische Vereinigung), SDR (Standard Dimension Ratio), RAL (color standard), E-Modul (Elastizitätsmodul/modulus of elasticity)
-- Standards notation: DIN (Deutsches Institut für Normung), EN (European Norm), RAL (color system)
-- Industry context: Civil engineering, specifically wastewater/sewage infrastructure (Abwasser)
-
-**Complexity Assessment:**
-- HIGH complexity: Dense technical specifications embedded in legal/contractual prose
-- HIGH information density: Multiple standards, material properties, installation requirements, and quality criteria packed into continuous text
-- MEDIUM clarity: Requirements are explicit but require parsing from prose format rather than structured lists
-- Contains both product specifications AND process requirements (installation, testing, delivery)
+# VERARBEITUNGSSTRATEGIE FÜR RFP-ANFORDERUNGSEXTRAKTION UND KATALOGABGLEICH
 
 ---
 
-## SECTION 2: ITEM IDENTIFICATION APPROACH
+## ABSCHNITT 1: CHUNK-ÜBERSICHT
 
-**How to Recognize Individual Items:**
+**Dokumenttyp und Struktur:**
 
-In this chunk type (German Leistungsverzeichnis), items are NOT clearly delineated by line numbers or bullet points. Instead, look for these patterns:
+Dieses Dokument ist ein **Anfrage-Leistungsverzeichnis (LV)** der Depenbrock Bau GmbH & Co. KG für ein Bauprojekt in Willich. Es handelt sich um einen Ausschreibungsdokument mit technischen Leistungsbeschreibungen und Materialanforderungen.
 
-**Primary item signals:**
-- Material type declarations: "Material Schmutzwasserkanäle und -leitungen:" followed by specific material (PE-HD)
-- Product category headers embedded in text
-- Phrases like "Kanalrohre extrudiert und Formstücke" (pipe types and fittings)
-- References to specific product standards (DIN 8074/75, DIN 19537)
+Die Informationen sind wie folgt organisiert:
+- **Projektidentifikation**: Projektnummer, Standort, Datum
+- **Positionsnummern (OZ)**: Strukturierte Leistungspositionen
+- **Tabellarische Struktur**: Spalten für Leistungsbeschreibung, Menge, Maßeinheit (ME), Einheitspreis, Gesamtbetrag
+- **Detaillierte Prosa-Spezifikationen**: Umfangreiche technische Anforderungen in Textform
+- **Materialanforderungen**: Detaillierte Vorgaben zu Material, Eigenschaften, Standards und Verlegung
 
-**Distinguishing items from general requirements:**
-- General requirements use imperative language about processes: "Die Rohrstatik ist...vorzulegen", "Vor Beginn der Bauausführung muss..."
-- Item specifications describe physical products: "Kanalrohre extrudiert und Formstücke aus PE 80"
-- Delivery/logistics instructions: "Die Rohre sind in 3 m Längen palettiert anzuliefern"
+Das vorliegende Chunk ist ein **Fragment** aus Seite 30 von 103. Es enthält den Beginn einer Materialposition für Schmutzwasserkanäle und -leitungen, ist aber unvollständig (Mengenangaben und Preise fehlen).
 
-**Item vs. system considerations:**
-- This chunk describes a PRODUCT FAMILY: PE-HD wastewater pipes and fittings
-- Individual items within this family: pipes (Kanalrohre) and fittings (Formstücke)
-- These should be treated as RELATED BUT DISTINCT items since they may have different catalogue entries
-- Shared specifications apply to the entire family (material grade, color, standards)
+**Sprache und Terminologie:**
 
-**Grouping Rules:**
-- Group items sharing the same base material specification (PE 80, SDR 17.6)
-- Separate pipes from fittings as distinct catalogue items
-- Keep items together if they reference the same DIN/EN standards as a set
-- Separate items if they have different dimensional specifications or series
+- **Dokumentsprache**: Deutsch
+- **Schlüsseltechnische Begriffe** (Original-Deutsch):
+  - PE-HD (Polyethylen hoher Dichte)
+  - Rohrstatik
+  - Entwässerungskanäle und -leitungen
+  - Tragfähigkeit
+  - Formstücke
+  - Innenrohrwand
+  - Gefälle
+  - Palettierung
+  - Bauvlies
 
-**Expected Item Count:**
-Based on structure analysis: 2-3 distinct items likely present:
-1. PE-HD wastewater pipes (Kanalrohre extrudiert)
-2. PE-HD fittings (Formstücke)
-3. Possibly separate entries for different diameter ranges (though not explicitly mentioned in this fragment)
+- **Relevante Standards und Normen** (bleiben unverändert):
+  - ATV A 127 (Arbeitsblatt der Abwassertechnischen Vereinigung)
+  - DIN EN 752 (Entwässerung außerhalb von Gebäuden)
+  - DIN EN 1295-1 (Rohre und Rohrbefestigungen aus Kunststoff)
+  - DIN EN 1610 (Verlegung und Prüfung von Abwasserleitungen)
+  - DIN EN 476 (Allgemeine Anforderungen für Rohre)
+  - DIN 8074/75 (Kunststoffrohre)
+  - DIN 19537 (Kunststoffrohre für Abwasser)
+  - RAL 7040 (Fenstergrau / Farbnorm)
+  - SDR 17,6 (Standard Dimension Ratio)
 
-**Agent Guidance:**
-"Scan for material type declarations and product category mentions embedded in prose. Create ITEM_001, ITEM_002, etc. for each distinct product type (pipes vs. fittings). Expect 2-3 items based on product category differentiation. Mark the entire section as belonging to PE-HD wastewater system family. Note that specifications are shared across items unless explicitly differentiated. Flag that this is an incomplete chunk (ends mid-sentence) and specifications may continue on next page."
+- **Industrie-spezifische Abkürzungen**:
+  - LV = Leistungsverzeichnis
+  - OZ = Ordnungszahl (Positionsnummer)
+  - ME = Maßeinheit
+  - AN = Auftragnehmer
+  - AG = Auftraggeber
+  - TV = Fernsehuntersuchung (CCTV-Inspektion)
+  - E-Modul = Elastizitätsmodul
+  - Reihe 4 = Rohrreihe nach DIN-Klassifizierung
 
----
+**Komplexitätsbeurteilung:**
 
-## SECTION 3: EXTRACTION STRATEGY FOR EACH ITEM
+- **Informationsdichte**: HOCH – Das Chunk enthält sehr detaillierte technische Spezifikationen in Prosa-Form mit mehreren verschachtelten Anforderungen
+- **Struktur**: GEMISCHT – Kombiniert tabellarische Kopfzeile mit ausführlichen Textbeschreibungen
+- **Klarheitsgrad**: EXPLIZIT – Anforderungen sind präzise formuliert, verwenden jedoch komplexe technische Terminologie und Normenreferenzen
+- **Vollständigkeit**: UNVOLLSTÄNDIG – Mengenangaben und Preise fehlen; das Chunk endet abrupt
 
-**Core Product Information:**
+**Sprachbehandlungshinweise:**
 
-**Product name/description identification:**
-- Look for noun phrases describing physical products: "Kanalrohre extrudiert", "Formstücke"
-- Material prefix: "aus PE 80" indicates material grade
-- Application context: "Schmutzwasserkanäle und -leitungen" (wastewater channels and pipes)
-- Combine these elements: "[Material] [Product Type] für [Application]"
-
-**Quantities and units:**
-- This chunk type does NOT specify quantities (indicated by "Menge ME" column header but no values)
-- Unit expectations: meters (m) for pipes, pieces (Stück) for fittings
-- Delivery format mentioned: "3 m Längen" (3-meter lengths) - this is a delivery spec, not quantity
-
-**Basic categorization:**
-- Material family: Thermoplastics / PE-HD
-- Product category: Pipes and fittings
-- Application: Wastewater/sewage infrastructure
-- Installation type: Buried/underground (implied by references to groundwater, soil conditions)
-
-**Technical Specifications:**
-
-**Dimensional specifications:**
-- Series designation: "Reihe 4 (SDR 17,6)" - Standard Dimension Ratio indicating wall thickness to diameter ratio
-- Length format: "3 m Längen" for delivery
-- Diameter: NOT specified in this chunk (likely in adjacent sections or referenced by DN numbers elsewhere)
-- Look for: DN (Nominal Diameter), DA (Außendurchmesser/outer diameter), wall thickness
-
-**Material properties:**
-- Material grade: "PE 80" (polyethylene grade 80)
-- Material purity: "sortenfreies PE-Neumaterial ohne Recyclingzusätze" (pure virgin PE without recycled content)
-- Short-term E-modulus: "800 N/mm²"
-- Long-term E-modulus: "150 N/mm²"
-- Color specifications: 
-  - Inner surface: "fenstergrau nach RAL 7040" (window grey)
-  - Outer surface: "schwarz mind. 2/3 der Wanddicke" (black, minimum 2/3 of wall thickness)
-
-**Performance requirements:**
-- Load-bearing capacity: Must be demonstrated per DIN EN 752 and DIN EN 1295-1
-- Static calculation: Required per ATV A 127 worksheet, must account for local soil and groundwater conditions
-- Quality certification: "RAL-Gütezeichen" (RAL quality mark)
-- Inspection-friendly: "kontrollfreundlicher Innenrohrwand" (inspection-friendly inner wall)
-
-**Standards and certifications:**
-- Manufacturing standards: DIN 8074/75, DIN 19537
-- Installation standards: DIN EN 1610, DIN EN 476
-- Design standards: DIN EN 752, DIN EN 1295-1, ATV A 127
-- Quality mark: RAL-Gütezeichen
-- Color standard: RAL 7040
-
-**Quality/compliance requirements:**
-- Virgin material mandate (no recycled content)
-- Light-colored interior for TV inspection
-- Manufacturer installation guidelines must be followed
-- Static calculations must be verified and approved before installation
-- Certification requirements embedded in standards
-
-**Contextual Information:**
-
-**Installation requirements:**
-- Slope installation: "im vorgeschriebenen Gefälle einbauen" (install at prescribed gradient)
-- Testing: Per DIN EN 1610
-- Static verification required before construction begins
-- Coordination with client (AG - Auftraggeber) required for static calculations
-
-**Delivery specifications:**
-- Format: Palletized in 3-meter lengths
-- Storage: On level surface, secured against sliding
-- Protection: Covered with white tarp or construction fleece to protect from sunlight
-- These costs are included in unit prices ("mit den Einheitspreisen abgegolten")
-
-**Dependencies:**
-- Static calculations depend on local soil and groundwater conditions
-- Installation depends on manufacturer guidelines (specific manufacturer not yet specified - "Gewähltes Material: ........ (vom Bieter einzutragen)")
-- Color specification allows "vergleichbaren Farbe" (comparable color) - some flexibility
-
-**Extraction Method:**
-
-**Specification location patterns:**
-In this chunk type:
-- Material specifications appear after material type declaration
-- Standards cluster together in sentence lists: "DIN EN 752 und DIN EN 1295-1"
-- Numerical properties appear with units immediately following: "800 N/mm²"
-- Color specs reference RAL standards with descriptive names
-- Process requirements use modal verbs: "muss", "ist zu", "sind zu"
-
-**Required vs. optional distinction:**
-- REQUIRED indicators: "muss", "zwingend", "ist zu", "sind zu", "gilt" (must, mandatory, is to be, applies)
-- PREFERRED indicators: "bzw." (or/respectively), "vergleichbaren" (comparable)
-- OPTIONAL indicators: Not present in this chunk - all requirements appear mandatory
-- Standards references are ALWAYS mandatory unless preceded by "bzw." or "oder"
-
-**Prose vs. structured format:**
-- This chunk is entirely prose-based
-- Extract specifications by identifying: [property name] + [value] + [unit] patterns
-- Standards appear as: [standard number] + optional [section/part]
-- Color specs: [color name] + "nach" + [standard]
-- Material properties: [property name] + ":" + [value] + [unit]
-
-**Incomplete/ambiguous information handling:**
-- Diameter/size: NOT specified - mark as "REQUIRED_FROM_OTHER_SECTIONS"
-- Manufacturer: Explicitly left blank for bidder to specify - mark as "BIDDER_SELECTION"
-- Exact quantities: Not in this chunk type - mark as "SPECIFIED_IN_POSITION_TABLES"
-- Incomplete sentence at end: Flag as "CONTINUES_NEXT_PAGE"
-
-**Agent Guidance:**
-"For each item identified (pipes, fittings), extract in this priority order:
-1. Material grade and series (PE 80, SDR 17.6) - CRITICAL for catalogue matching
-2. Standards compliance (DIN numbers) - CRITICAL for specification validation
-3. Material properties (E-modulus values) - IMPORTANT for technical validation
-4. Color specifications (RAL 7040 interior) - IMPORTANT for product differentiation
-5. Quality certifications (RAL-Gütezeichen) - IMPORTANT for compliance
-6. Delivery format (3m lengths, palletized) - SECONDARY for logistics
-
-Specifications appear embedded in prose after the product type mention. Parse sentences for [property]:[value][unit] patterns. All modal verbs (muss, ist zu) indicate mandatory requirements. Flag diameter/size as MISSING_CRITICAL_SPEC since it's essential for catalogue matching but not present in this chunk. Note that manufacturer selection is intentionally left to bidder. Mark the chunk as INCOMPLETE due to mid-sentence termination."
+"Das Dokument ist vollständig in Deutsch verfasst. Alle technischen Begriffe müssen in ihrer Originalsprache (Deutsch) bewahrt werden. Der Agent muss alle Suchvorgänge unter Verwendung deutscher Terminologie durchführen. Internationale Normen (DIN, EN, ISO, SDR) bleiben unverändert."
 
 ---
 
-## SECTION 4: REQUIREMENT INTERPRETATION
+## ABSCHNITT 2: ARTIKELIDENTIFIKATIONSANSATZ
 
-**Criticality Classification:**
+**Wie man einzelne Artikel erkennt:**
 
-**STRICT requirement indicators (German):**
-- "muss" (must)
-- "zwingend" (mandatory/imperative)
-- "ist zu" / "sind zu" (is to be / are to be - formal imperative)
-- "gilt" (applies)
-- "nach [Standard]" (according to [Standard]) - when standard is named without alternatives
-- "ohne" (without) - when excluding something (e.g., "ohne Recyclingzusätze")
-- "mind." (mindestens - minimum) - establishes floor values
-- Specific numerical values without tolerance ranges
+In diesem Chunk gibt es mehrere Ebenen der Artikelidentifikation:
 
-**PREFERRED requirement indicators:**
-- "bzw." (beziehungsweise - or/respectively) - indicates alternatives are acceptable
-- "vergleichbaren" (comparable) - allows equivalent alternatives
-- "oder" (or) - explicit alternatives
-- Descriptive terms without "muss": "kontrollfreundlicher" (inspection-friendly) - desirable but method not strictly defined
+**Primäre Artikelidentifikation:**
+- **Hauptartikel**: Gekennzeichnet durch die Materialgruppe "Material Schmutzwasserkanäle und -leitungen" und die Untergruppe "PE-HD (Polyethylen hoher Dichte)"
+- **Markierungsmuster**: Der Beginn eines neuen Artikels wird signalisiert durch:
+  - Fettgedruckte oder hervorgehobene Materialbezeichnung
+  - Neue Materialklassifizierung (z.B. "PE-HD")
+  - Neue Positionsnummer (OZ) in der Tabelle
+  - Neue Leistungsbeschreibung nach Leerzeile
 
-**FLEXIBLE requirement indicators:**
-- Not prominently present in this chunk type (German construction specs tend toward strict requirements)
-- Bidder selection fields: "vom Bieter einzutragen" (to be entered by bidder)
-- Cost inclusion statements: "sind...abgegolten" (are covered by) - informational, not product specs
+**Unterkomponenten und Varianten:**
+Innerhalb eines Hauptartikels können mehrere Komponenten unterschieden werden:
+- **Kanalrohre extrudiert** (Hauptprodukt)
+- **Formstücke** (Verbindungselemente)
+- Diese sollten als **SEPARATE ARTIKEL** behandelt werden, da sie unterschiedliche Katalogeinträge darstellen
 
-**Classification Scheme Application:**
+**Spezifikationshierarchie:**
+1. **Ebene 1 (Material)**: PE-HD
+2. **Ebene 2 (Produkttyp)**: Rohre vs. Formstücke
+3. **Ebene 3 (Qualitätsklasse)**: PE 80, Reihe 4 (SDR 17,6)
+4. **Ebene 4 (Spezifische Anforderungen)**: Farbe, Oberflächenfinish, Materialeigenschaften
 
-**STRICT (must match exactly):**
-- Material grade: PE 80 (no "bzw." or alternatives mentioned)
-- Series: Reihe 4 (SDR 17.6) - specific designation
-- Manufacturing standards: DIN 8074/75, DIN 19537 - no alternatives given
-- Material purity: Virgin PE without recycled content ("ohne Recyclingzusätze")
-- Short-term E-modulus: 800 N/mm²
-- Long-term E-modulus: 150 N/mm²
-- Outer color: Black for minimum 2/3 wall thickness
-- Quality certification: RAL-Gütezeichen required
-- Installation standards: DIN EN 1610, DIN EN 476
-- Design standards: DIN EN 752, DIN EN 1295-1, ATV A 127
+**Gruppierungsregeln:**
 
-**PREFERRED (should match, alternatives acceptable):**
-- Interior color: RAL 7040 "bzw. einer vergleichbaren Farbe" (or comparable color) - grey tone for inspection purposes is the goal
-- Delivery length: 3m specified but this is logistical preference, not product specification
+- **Zusammengefasst als System**: Rohre und Formstücke bilden ein zusammenhängendes Rohrleitungssystem und sollten zunächst als eine Leistungsposition behandelt werden, aber mit separaten Katalogabfragen
+- **Getrennt als Varianten**: Innenrohrwand-Farbe (fenstergrau vs. hell) wird als Spezifikationsvariante behandelt, nicht als separater Artikel
+- **Abhängigkeiten**: Die Formstücke müssen kompatibel mit den Rohren sein (gleiches Material, gleiche Reihe)
 
-**FLEXIBLE (nice-to-have or bidder discretion):**
-- Manufacturer selection: Explicitly left to bidder ("vom Bieter einzutragen")
-- Specific installation methods: Must follow manufacturer guidelines, but manufacturer not yet specified
-- Storage method details: White tarp "oder" construction fleece - alternatives explicitly allowed
+**Erwartete Artikelanzahl:**
 
-**Standard reference interpretation:**
-- DIN/EN standards without "bzw." or "oder" = STRICT mandatory compliance
-- Multiple standards connected with "und" (and) = ALL are STRICT mandatory
-- Standards connected with "bzw." = alternatives, classify as PREFERRED
-- ATV worksheets (Arbeitsblatt) = industry guidelines, STRICT in German construction context
-- RAL certifications = STRICT quality requirements in German procurement
+Basierend auf der Struktur werden in diesem Chunk **2-3 distinct Artikel** erwartet:
+1. **Artikel 1**: Kanalrohre extrudiert aus PE-HD (Reihe 4, SDR 17,6)
+2. **Artikel 2**: Formstücke aus PE-HD (Reihe 4, SDR 17,6)
+3. **Artikel 3** (optional): Lagering- und Transportanforderungen (möglicherweise als Service-Position, nicht als Produkt)
 
-**Agent Guidance:**
-"Classify each extracted requirement using these rules:
-- Default to STRICT for all specifications unless alternative language is present
-- Mark as PREFERRED only when 'bzw.', 'vergleichbaren', or 'oder' explicitly appear
-- Mark as FLEXIBLE only bidder selection fields or logistical preferences
-- ALL DIN/EN standard references are STRICT unless alternatives are stated
-- Numerical material properties (E-modulus values) are STRICT - no tolerance ranges given
-- Color specifications: RAL 7040 interior is PREFERRED (comparable allowed), black exterior is STRICT (minimum coverage specified)
-- When uncertain, default to STRICT and document the uncertainty with flag: VERIFY_CRITICALITY
-- Note: German construction procurement defaults to strict interpretation; flexibility must be explicitly stated"
+Das Chunk ist unvollständig, daher könnten weitere Artikel in den fehlenden Abschnitten folgen.
+
+**Agent-Anleitung:**
+
+"Scannen Sie das Chunk nach Materialklassifizierungen und Produkttypen. Erstellen Sie eine eindeutige ID für jeden distinct Artikel im Format ARTIKEL_XXX, wobei XXX eine sequenzielle Nummer ist (z.B. ARTIKEL_001, ARTIKEL_002). 
+
+**Erkennungsmuster:**
+- Neue Materialbezeichnung (z.B. 'PE-HD', später möglicherweise 'PVC', 'Beton') = neuer Artikel
+- Produkttyp-Wechsel (z.B. von 'Rohre' zu 'Formstücke') = neuer Artikel
+- Neue Positionsnummer (OZ) = neuer Artikel
+
+Erwarten Sie 2-3 Artikel basierend auf der aktuellen Struktur. Erfassen Sie alle Artikelbeschreibungen in Deutsch exakt wie sie im Quelldokument erscheinen. Markieren Sie unvollständige Artikel (z.B. fehlende Mengenangaben) zur späteren Überprüfung."
 
 ---
 
-## SECTION 5: NORMALIZATION AND TRANSLATION
+## ABSCHNITT 3: EXTRAKTIONSSTRATEGIE FÜR JEDEN ARTIKEL
 
-**Preparing Specifications for Search:**
+**Wenn ein Artikel identifiziert wird, extrahieren Sie folgende Informationstypen:**
 
-**Translation Needs:**
+**Kern-Produktinformationen:**
 
-**Critical German technical terms requiring translation:**
-- "Kanalrohre extrudiert" → "Extruded sewer pipes" / "Drainage pipes"
-- "Formstücke" → "Fittings" / "Pipe fittings"
-- "Schmutzwasserkanäle" → "Wastewater channels" / "Sewage pipes"
-- "Polyethylen hoher Dichte" → "High-Density Polyethylene" (PE-HD / HDPE)
-- "Reihe" → "Series"
-- "fenstergrau" → "Window grey" (color descriptor)
-- "sortenfreies PE-Neumaterial" → "Pure virgin PE material"
-- "Rohrstatik" → "Pipe statics" / "Structural pipe calculation"
-- "kontrollfreundlich" → "Inspection-friendly" / "Camera-inspection optimized"
+1. **Produktname/Beschreibung**:
+   - Wie identifiziert: Materialbezeichnung + Produkttyp
+   - Format: "Kanalrohre extrudiert aus PE-HD" oder "Formstücke aus PE-HD"
+   - Quelle: Haupttext und Leistungsbeschreibung
 
-**International standard equivalents:**
-- DIN 8074/75 → ISO 4427 (PE pipes for water supply - check if sewage equivalent exists)
-- DIN 19537 → Check for EN/ISO equivalent for PE sewage pipes
-- DIN EN 1610 → EN 1610 (European standard, already international)
-- DIN EN 752 → EN 752 (European standard)
-- DIN EN 1295-1 → EN 1295-1 (European standard)
-- DIN EN 476 → EN 476 (European standard)
-- ATV A 127 → DWA
+2. **Mengen und Einheiten**:
+   - Format in diesem Chunk: Tabellarische Spalte "Menge" und "ME" (Maßeinheit)
+   - Typische Einheiten: m (Meter), Stück, Palette, kg
+   - **HINWEIS**: Im vorliegenden Chunk sind Mengen nicht sichtbar (unvollständiges Fragment)
+
+3. **Grundkategorisierung**:
+   - Materialtyp: PE-HD (Polyethylen hoher Dichte)
+   - Produktfamilie: Rohrleitungssysteme für Abwasser
+   - Anwendungsbereich: Entwässerungskanäle und -leitungen außerhalb von Gebäuden
+
+**Technische Spezifikationen:**
+
+Die folgenden Spezifikationstypen sind in diesem Chunk vorhanden:
+
+1. **Materialklassifizierung**:
+   - PE 80 (Polyethylen-Qualitätsklasse)
+   - Reihe 4 (Rohrreihe nach DIN)
+   - SDR 17,6 (Standard Dimension Ratio – Verhältnis Außendurchmesser zu Wanddicke)
+   - Sortenfreies PE-Neumaterial ohne Recyclingzusätze
+
+2. **Normen und Standards** (KRITISCH – immer erforderlich):
+   - DIN 8074/75 (Kunststoffrohre)
+   - DIN 19537 (Kunststoffrohre für Abwasser)
+   - DIN EN 752 (Tragfähigkeitsnachweis)
+   - DIN EN 1295-1 (Tragfähigkeitsnachweis)
+   - DIN EN 1610 (Verlegung und Prüfung)
+   - DIN EN 476 (Allgemeine Anforderungen)
+   - ATV A 127 (Rohrstatik-Berechnung)
+
+3. **Oberflächenfinish und Farbe**:
+   - **Außenoberfläche**: Schwarz, mindestens 2/3 der Wanddicke
+   - **Innenoberfläche**: Fenstergrau nach RAL 7040 oder vergleichbar (Standard) ODER hell (für optimale TV-Untersuchung)
+   - Anforderung: "kontrollfreundliche Innenrohrwand"
+
+4. **Materialeigenschaften**:
+   - Kurzzeit E-Modul: 800 N/mm²
+   - Langzeit E-Modul: 150 N/mm²
+   - RAL-Gütezeichen erforderlich
+
+5. **Verlegungsspezifikationen**:
+   - Rohrlängen: 3 m (palettiert)
+   - Gefälle: Vorgeschriebenes Gefälle (exakte Werte nicht im Chunk angegeben)
+   - Lagerung: Ebene Oberfläche, gegen Verrutschen gesichert
+   - Schutz: Weiße Plane oder Bauvlies gegen Sonneneinstrahlung
+
+6. **Qualitäts- und Compliance-Anforderungen**:
+   - Rohrstatik in geprüfter Form vor Ausführung erforderlich
+   - Abstimmung mit Auftraggeber (AG) erforderlich
+   - Tragfähigkeitsnachweis nach DIN EN 752 und DIN EN 1295-1
+   - Verlege- und Einbauanleitungen der Rohrhersteller beachten
+   - Fachgerechte Verlegung im vorgeschriebenen Gefälle
+
+**Kontextuelle Informationen:**
+
+1. **Verlegungsanforderungen**:
+   - Fachgerechte Verlegung erforderlich
+   - Einhaltung des vorgeschriebenen Gefälles
+   - Beachtung der Herstelleranleitung
+
+2. **Prüfungs- und Inspektionsanforderungen**:
+   - TV-Untersuchung (Fernsehuntersuchung/CCTV-Inspektion) erforderlich
+   - Tragfähigkeitsnachweis vor Baubeginn
+   - Rohrstatik-Prüfung vor Ausführung
+
+3. **Lieferanforderungen**:
+   - Palettierung in 3 m Längen
+   - Sachkundige Lagerung
+   - Schutz vor Sonneneinstrahlung
+   - Transport- und Lagersicherung
+
+4. **Kostenabgeltung**:
+   - Kosten für geprüfte Rohrstatik sind in Einheitspreisen enthalten
+   - Mehraufwendungen des Auftragnehmers (AN) sind in entsprechende Positionen einzurechnen
+
+**Extraktionsmethode:**
+
+Für diesen Chunk-Typ:
+
+- **Spezifikationsort**: Spezifikationen erscheinen in mehreren Formen:
+  - Tabellarische Kopfzeile (Positionsnummer, Leistungsbeschreibung)
+  - Ausführliche Prosa-Beschreibung nach der Tabelle
+  - Verschachtelte Anforderungen innerhalb von Absätzen
+  - Normenreferenzen in Klammern oder als Fußnoten
+
+- **Unterscheidung erforderlich vs. optional**:
+  - **ERFORDERLICH** (Indikatoren): "muss", "zwingend", "erforderlich", "ist zu", "gilt", "nach", "gemäß"
+  - **OPTIONAL/BEVORZUGT** (Indikatoren): "sollte", "kann", "oder vergleichbar", "z.B."
+  - **STANDARD** (Indikatoren): Normenreferenzen sind IMMER erforderlich
+
+- **Umgang mit Prosa-Spezifikationen**:
+  - Lange Sätze in Einzelanforderungen zerlegen
+  - Mehrfachanforderungen in einem Satz identifizieren (z.B. "Farbe außen schwarz mind. 2/3 der Wanddicke" = zwei Anforderungen: Farbe UND Wanddickenverteilung)
+  - Normenreferenzen als separate Anforderungen extrahieren
+
+- **Umgang mit unvollständigen Informationen**:
+  - Fehlende Mengenangaben: Markieren als "NICHT VERFÜGBAR IM CHUNK"
+  - Fehlende Preise: Markieren
