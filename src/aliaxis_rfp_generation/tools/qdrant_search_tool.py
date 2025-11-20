@@ -30,10 +30,11 @@ class QdrantSearchInput(BaseModel):
     )
 
     # Optional metadata filters
-    is_table: Optional[bool] = Field(
-        None,
-        description="Filter by content type: True for table chunks, False for text chunks, None for both",
-    )
+    # NOTE: is_table filter removed - Qdrant collection doesn't have index for this field
+    # is_table: Optional[bool] = Field(
+    #     None,
+    #     description="Filter by content type: True for table chunks, False for text chunks, None for both",
+    # )
     document_name: Optional[str] = Field(
         None,
         description="Exact document name to search within (e.g., 'Aliaxis_Infrastruktur_Katalog_2025V2')",
@@ -98,7 +99,6 @@ class QdrantSearchTool(BaseTool):
 
     def _build_filter(
         self,
-        is_table: Optional[bool] = None,
         document_name: Optional[str] = None,
         product_families: Optional[List[str]] = None,
         material_types: Optional[List[str]] = None,
@@ -119,13 +119,14 @@ class QdrantSearchTool(BaseTool):
         """
         must_conditions = []
 
-        # Boolean filter for table/text
-        if is_table is not None:
-            must_conditions.append(
-                models.FieldCondition(
-                    key="is_table", match=models.MatchValue(value=is_table)
-                )
-            )
+        # NOTE: is_table filter removed - not indexed in Qdrant
+        # # Boolean filter for table/text
+        # if is_table is not None:
+        #     must_conditions.append(
+        #         models.FieldCondition(
+        #             key="is_table", match=models.MatchValue(value=is_table)
+        #         )
+        #     )
 
         # Exact match filters
         if document_name:
@@ -198,7 +199,6 @@ class QdrantSearchTool(BaseTool):
         query_text: str,
         limit: int = 10,
         score_threshold: float = 0.7,
-        is_table: Optional[bool] = None,
         document_name: Optional[str] = None,
         product_families: Optional[List[str]] = None,
         material_types: Optional[List[str]] = None,
@@ -226,7 +226,6 @@ class QdrantSearchTool(BaseTool):
 
             # Build filter from optional parameters
             query_filter = self._build_filter(
-                is_table=is_table,
                 document_name=document_name,
                 product_families=product_families,
                 material_types=material_types,

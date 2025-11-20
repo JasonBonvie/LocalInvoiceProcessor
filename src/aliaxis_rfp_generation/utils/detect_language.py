@@ -1,11 +1,13 @@
 import random
 from typing import Literal
 
-from openai import OpenAI
 from pydantic import BaseModel
 from pypdf import PdfReader
 
-from aliaxis_rfp_generation.clients.openai_client import call_openai_structured_output
+from aliaxis_rfp_generation.clients.anthropic_client import (
+    AnthropicClient,
+    call_anthropic_structured_output,
+)
 
 # ISO 639-2 language codes supported by Tesseract OCR
 SupportedLanguages = Literal[
@@ -71,11 +73,11 @@ class DetectedLanguage(BaseModel):
 class LanguageDetector:
     def __init__(self):
         try:
-            self.client = OpenAI()
+            self.client = AnthropicClient()
         except Exception as e:
             if "api_key" in str(e):
                 raise ValueError(
-                    "OpenAI API key not found. Please set the OPENAI_API_KEY environment variable."
+                    "Anthropic API key not found. Please set the ANTHROPIC_API_KEY environment variable."
                 ) from e
             raise
 
@@ -144,7 +146,7 @@ class LanguageDetector:
 
     def detect_language(self, text_sample: str) -> str:
         """
-        Detects the language of a text sample using OpenAI API with structured output.
+        Detects the language of a text sample using Anthropic API with structured output.
 
         Args:
             text_sample: A sample of text to detect the language from.
@@ -172,9 +174,9 @@ class LanguageDetector:
             user_prompt = f"Detect the language of this text:\n\n{sample_for_detection}"
 
             # Use the parse_with_structured_output function
-            result = call_openai_structured_output(
+            result = call_anthropic_structured_output(
                 client=self.client,
-                model="gpt-4.1-mini",
+                model="claude-haiku-4-5",
                 system_prompt=system_prompt,
                 user_prompt=user_prompt,
                 output_schema=DetectedLanguage,
@@ -195,23 +197,13 @@ class LanguageDetector:
         """
         Fallback simple language detection without structured output.
         """
-        response = self.client.chat.completions.create(
-            model="gpt-4.1",
-            temperature=0.1,
+        response = self.client.generate_text(
+            prompt=f"Language code for: {text_sample[:500]}",
+            model="claude-haiku-4-5",
             max_tokens=500,
-            messages=[
-                {
-                    "role": "system",
-                    "content": "You are a language detection expert. Respond with ONLY a three-letter ISO 639-2 code (e.g., 'eng', 'fra', 'spa'). No other text.",
-                },
-                {
-                    "role": "user",
-                    "content": f"Language code for: {text_sample[:500]}",
-                },
-            ],
         )
 
-        code = response.choices[0].message.content.strip().lower()
+        code = response.strip().lower()
         # Validate it's one of our supported languages
         if code in {lang for lang in SupportedLanguages.__args__}:
             return code

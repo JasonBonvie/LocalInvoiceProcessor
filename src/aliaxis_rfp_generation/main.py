@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 import json
 import os
-from typing import List
+from typing import List, Literal
 
 from crewai import LLM, Agent
 from crewai.flow import Flow, listen, start
@@ -23,19 +23,60 @@ from aliaxis_rfp_generation.prompt_templates import (
 from aliaxis_rfp_generation.utils.unstructured_chunking import ChunkPdf
 
 
-class ProductRequest(BaseModel):
-    product_name: str = Field(description="Product name in original language")
-    product_description: str = Field(description="Product type in original language")
-    specifications: List[str] = Field(description="All technical specifications")
-    requirements: List[str] = Field(
-        description="Performance and compliance requirements"
+class ProductSpecs(BaseModel):
+    name: str = Field(description="Name of the specification")
+    value: str = Field(description="Value of the specification")
+
+
+class ProductDetails(BaseModel):
+    product_name: str = Field(
+        description="Product name in original language as described in the RFP"
+    )
+    product_description: str = Field(
+        description="Product type in original language as described in the RFP"
+    )
+    specifications: List[ProductSpecs] = Field(
+        description="All technical specifications and requirements as described in the RFP"
+    )
+    quantity: int = Field(
+        description="Quantity or any type of measurement of the product like units or length or area or volume or weight or etc."
+    )
+    quantity_measurement: str = Field(
+        description="Unit of measurement of the quantity like units or length or area or volume or weight or etc."
     )
 
 
-class RFPExtraction(BaseModel):
-    document_id: str
-    products: List[ProductRequest]
-    # routing_options: Literal["continue", "stop"] = Field(default="", description="Whether to continue or stop the extraction process")
+class MatchedProductDetails(BaseModel):
+    rfp_product_details: ProductDetails = Field(
+        description="Product details as described in the RFP"
+    )
+    aliaxis_product_name: str = Field(
+        description="Product name in original language as described in the Aliaxis catalogue"
+    )
+    aliaxis_product_description: str = Field(
+        description="Product type in original language as described in the Aliaxis catalogue"
+    )
+    aliaxis_specifications: List[str] = Field(
+        description="All technical specifications as described in the Aliaxis catalogue"
+    )
+    aliaxis_product_sku: List[str] = Field(
+        description="SKU of the product in the Aliaxis catalogue corresponding to the Best.-Nr. (SKU)"
+    )
+    aliaxis_product_specs: List[ProductSpecs] = Field(
+        description="All technical specifications as described in the Aliaxis catalogue corresponding to the specifications in the RFP"
+    )
+    gaps: List[str] = Field(
+        description="List of gaps between the specifications in the RFP and the specifications in the Aliaxis catalogue"
+    )
+    match_score: Literal["EXCELLENT", "GOOD", "PARTIAL", "POOR", "NONE"] = Field(
+        description="Score of the match between the specifications in the RFP and the specifications in the Aliaxis catalogue based on the retrieved data and the gaps identified"
+    )
+
+
+class RFPExtractionProducts(BaseModel):
+    products: List[MatchedProductDetails] = Field(
+        description="List of matched products with their details"
+    )
 
 
 class RfpGenerationState(BaseModel):
@@ -46,14 +87,6 @@ class RfpGenerationState(BaseModel):
 
 
 class RFPGenerationFlow(Flow[RfpGenerationState]):
-    # def __init__(self):
-    #     super().__init__()
-    # self.inner_state = InnerState()
-    # self.openai_client = create_openai_client()
-    # self.language_detector = LanguageDetector()
-    # self.output_dir = "tmp/chunks"
-    # self.document_name = self.state.rfp_path_s3_uri.split("/")[-1].split(".")[0]
-
     opik_guardrail = OpikGuardrail()
 
     qdrant_tool = QdrantVectorSearchTool(
@@ -86,7 +119,7 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
 
         language = "German"  # Default, can be made dynamic based on content
 
-        with open("tmp/chunks/LV-Baustoffe_chunk_0.json", "r", encoding="utf-8") as f:
+        with open("tmp/chunks/LV-Baustoffe_chunk_5.json", "r", encoding="utf-8") as f:
             chunk_data = json.load(f)
 
         llm_planning = LLM(
@@ -97,7 +130,6 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
             max_tokens=4096,
         )
         response = llm_planning.call(
-            # f"Generate a plan to extract product requirements from the following chunks: {chunk_data} considering the original language of the document: {language}"
             PLAN_GENERATION_PROMPT.format(language=language, chunk_data=chunk_data)
         )
         print(response)
@@ -123,10 +155,12 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
             backstory="Expert in analyzing technical specifications and matching products based on compliance requirements.",
             verbose=True,
             tools=[self.qdrant_tool],
+            mcps=[f"https://mcp.firecrawl.dev/{os.getenv('FIRECRAWL_API_KEY')}/v2/mcp"],
             guardrail=self.opik_guardrail.create_guardrail_function(
                 chunk_text=chunk_data,
                 extraction_plan=self.state.extraction_plan,
             ),
+            guardrail_max_retries=7,
             llm=llm_extraction,
         )
 
@@ -134,7 +168,9 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
             plan=self.state.extraction_plan, chunk_data=chunk_data
         )
 
-        result = rfp_extraction_agent.kickoff(task)
+        result = rfp_extraction_agent.kickoff(
+            task, response_format=RFPExtractionProducts
+        )
 
         print("extarction_results: ", result)
 

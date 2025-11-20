@@ -1,10 +1,12 @@
 from typing import Optional
 
 from crewai.tools import BaseTool
-from openai import OpenAI
 from pydantic import PrivateAttr
 
-from aliaxis_rfp_generation.clients.openai_client import call_openai_structured_output
+from aliaxis_rfp_generation.clients.anthropic_client import (
+    AnthropicClient,
+    call_anthropic_structured_output,
+)
 from aliaxis_rfp_generation.utils.types import SemanticAnalysis
 
 
@@ -16,13 +18,13 @@ class SemanticAnalysisTool(BaseTool):
         "Analyzes text semantically to identify product requests and specifications"
     )
     # Use PrivateAttr for Pydantic V2 private attributes
-    _client: Optional[OpenAI] = PrivateAttr(default=None)
+    _client: Optional[AnthropicClient] = PrivateAttr(default=None)
 
     @property
-    def client(self) -> OpenAI:
-        """Lazy initialization of OpenAI client."""
+    def client(self) -> AnthropicClient:
+        """Lazy initialization of Anthropic client."""
         if self._client is None:
-            self._client = OpenAI()
+            self._client = AnthropicClient()
         return self._client
 
     def _run(self, chunk_content: str) -> str:
@@ -41,9 +43,9 @@ class SemanticAnalysisTool(BaseTool):
 
             Format as structured output.
             """
-            return call_openai_structured_output(
+            return call_anthropic_structured_output(
                 client=self.client,
-                model="gpt-4.1-mini",
+                model="claude-haiku-4-5",
                 system_prompt=prompt,
                 user_prompt=chunk_content,
                 output_schema=SemanticAnalysis,
