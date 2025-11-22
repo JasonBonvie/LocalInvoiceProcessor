@@ -23,6 +23,10 @@ from aliaxis_rfp_generation.types import RFPExtractionResult
 #     ExtractionAgent,
 # )
 from aliaxis_rfp_generation.utils.excel_export import flatten_to_excel
+from aliaxis_rfp_generation.utils.s3 import (
+    generate_processed_s3_uri,
+    upload_s3_file,
+)
 from aliaxis_rfp_generation.utils.unstructured_chunking import ChunkPdf
 
 
@@ -81,97 +85,119 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
         max_tokens=60000,
     )
 
+    # @start()
+    # def extract_pdf_data(self):
+    #     """Extract pdf downloading from s3 and chunking it into chunks"""
+
+    #     # Initialize the chunk processor
+    #     chunk_processor = ChunkPdf()
+
+    #     # Process the PDF and get chunks with full metadata
+    #     chunks = chunk_processor.chunk_pdf(self.state.rfp_path_s3_uri)
+
+    #     print(f"Successfully processed {len(chunks)} chunks")
+    #     print(f"Chunks saved to: {chunk_processor.output_dir}")
+
+    #     return chunks
+
+    # @listen(extract_pdf_data)
+    # async def analyze_chunks(self, chunks):
+    #     """Analyze each chunk to extract product requirements asynchronously with max 3 concurrent agents"""
+    #     language = "German"
+    #     semaphore = asyncio.Semaphore(3)
+    #     os.makedirs("tmp", exist_ok=True)
+
+    #     # Generate plans for all chunks asynchronously
+    #     plan_tasks = [
+    #         self.generate_plan(chunk_data, language, idx)
+    #         for idx, chunk_data in enumerate(chunks)
+    #     ]
+    #     chunk_plans = await asyncio.gather(*plan_tasks)
+
+    #     tasks = []
+    #     for chunk_data, plan in chunk_plans:
+    #         agent = Agent(
+    #             role="Product Requirements Analyst",
+    #             goal="Identify and match RFP product requirements with catalogue items",
+    #             backstory="Expert in analyzing technical specifications and matching products based on compliance requirements.",
+    #             verbose=True,
+    #             tools=[self.qdrant_tool],
+    #             guardrail=evaluate_agent_output(
+    #                 chunk_text=chunk_data,
+    #                 extraction_plan=plan,
+    #                 threshold=0.7,
+    #             ),
+    #             guardrail_max_retries=4,
+    #             llm=self.llm_extraction,
+    #         )
+    #         task = EXTRACTION_TASK_PROMPT.format(plan=plan, chunk_data=chunk_data)
+    #         tasks.append(
+    #             self.run_agent_with_semaphore(
+    #                 agent, task, RFPExtractionResult, semaphore
+    #             )
+    #         )
+
+    #     if tasks:
+    #         results = await asyncio.gather(*tasks)
+
+    #         # Filter None values and track statistics
+    #         failed_chunks = []
+
+    #         for idx, result in enumerate(results):
+    #             if result is not None:
+    #                 self.state.full_extraction_results.append(result)
+    #             else:
+    #                 failed_chunks.append(idx)
+
+    #         # Save extraction results to JSON
+    #         try:
+    #             os.makedirs("tmp", exist_ok=True)
+    #             json_data = [
+    #                 result.model_dump() for result in self.state.full_extraction_results
+    #             ]
+
+    #             with open(
+    #                 "tmp/full_extraction_results.json", "w", encoding="utf-8"
+    #             ) as f:
+    #                 json.dump(json_data, f, indent=2, ensure_ascii=False, default=str)
+
+    #             print(
+    #                 f"✓ Saved {len(json_data)} extraction results to tmp/full_extraction_results.json"
+    #             )
+    #         except Exception as e:
+    #             print(f"⚠ Failed to save extraction results to JSON: {e}")
+
+    #     return self.state.model_dump()
+
+    # @listen(analyze_chunks)
+    # def flatten_extraction_results(self):
+    #     """Flatten the extraction results into an excel sheet"""
+    #     return flatten_to_excel(
+    #         json_file_path="tmp/full_extraction_results.json",
+    #         excel_file_path="tmp/extraction_results.xlsx",
+    #     )
+
+    # @listen(flatten_extraction_results)
     @start()
-    def extract_pdf_data(self):
-        """Extract pdf downloading from s3 and chunking it into chunks"""
+    def push_to_s3(self):
+        """Push the extraction results to S3"""
 
-        # Initialize the chunk processor
-        chunk_processor = ChunkPdf()
+        # Generate target S3 URI from original RFP path
+        target_s3_uri = generate_processed_s3_uri(self.state.rfp_path_s3_uri)
 
-        # Process the PDF and get chunks with full metadata
-        chunks = chunk_processor.chunk_pdf(self.state.rfp_path_s3_uri)
+        # Path to the local Excel file (created by flatten_extraction_results)
+        local_excel_path = "tmp/extraction_results.xlsx"
 
-        print(f"Successfully processed {len(chunks)} chunks")
-        print(f"Chunks saved to: {chunk_processor.output_dir}")
+        # Upload to S3
+        uploaded_uri = upload_s3_file(local_excel_path, target_s3_uri)
 
-        return chunks
+        print(f"✓ Extraction results uploaded to: {uploaded_uri}")
 
-    @listen(extract_pdf_data)
-    async def analyze_chunks(self, chunks):
-        """Analyze each chunk to extract product requirements asynchronously with max 3 concurrent agents"""
-        language = "German"
-        semaphore = asyncio.Semaphore(3)
-        os.makedirs("tmp", exist_ok=True)
-
-        # Generate plans for all chunks asynchronously
-        plan_tasks = [
-            self.generate_plan(chunk_data, language, idx)
-            for idx, chunk_data in enumerate(chunks)
-        ]
-        chunk_plans = await asyncio.gather(*plan_tasks)
-
-        tasks = []
-        for chunk_data, plan in chunk_plans:
-            agent = Agent(
-                role="Product Requirements Analyst",
-                goal="Identify and match RFP product requirements with catalogue items",
-                backstory="Expert in analyzing technical specifications and matching products based on compliance requirements.",
-                verbose=True,
-                tools=[self.qdrant_tool],
-                guardrail=evaluate_agent_output(
-                    chunk_text=chunk_data,
-                    extraction_plan=plan,
-                    threshold=0.7,
-                ),
-                guardrail_max_retries=4,
-                llm=self.llm_extraction,
-            )
-            task = EXTRACTION_TASK_PROMPT.format(plan=plan, chunk_data=chunk_data)
-            tasks.append(
-                self.run_agent_with_semaphore(
-                    agent, task, RFPExtractionResult, semaphore
-                )
-            )
-
-        if tasks:
-            results = await asyncio.gather(*tasks)
-
-            # Filter None values and track statistics
-            failed_chunks = []
-
-            for idx, result in enumerate(results):
-                if result is not None:
-                    self.state.full_extraction_results.append(result)
-                else:
-                    failed_chunks.append(idx)
-
-            # Save extraction results to JSON
-            try:
-                os.makedirs("tmp", exist_ok=True)
-                json_data = [
-                    result.model_dump() for result in self.state.full_extraction_results
-                ]
-
-                with open(
-                    "tmp/full_extraction_results.json", "w", encoding="utf-8"
-                ) as f:
-                    json.dump(json_data, f, indent=2, ensure_ascii=False, default=str)
-
-                print(
-                    f"✓ Saved {len(json_data)} extraction results to tmp/full_extraction_results.json"
-                )
-            except Exception as e:
-                print(f"⚠ Failed to save extraction results to JSON: {e}")
-
-        return self.state.model_dump()
-
-    @listen(analyze_chunks)
-    def flatten_extraction_results(self):
-        """Flatten the extraction results into an excel sheet"""
-        return flatten_to_excel(
-            json_file_path="tmp/full_extraction_results.json",
-            excel_file_path="tmp/extraction_results.xlsx",
-        )
+        return {
+            "original_rfp": self.state.rfp_path_s3_uri,
+            "processed_file": uploaded_uri,
+            "status": "success",
+        }
 
     # @listen(flatten_extraction_results)
     # def cleanup(self):
