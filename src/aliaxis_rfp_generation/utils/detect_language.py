@@ -1,13 +1,17 @@
+import os
 import random
 from typing import Literal
 
+from dotenv import load_dotenv
 from pydantic import BaseModel
 from pypdf import PdfReader
 
-from aliaxis_rfp_generation.clients.anthropic_client import (
-    AnthropicClient,
-    call_anthropic_structured_output,
+from aliaxis_rfp_generation.clients.openai_client import (
+    call_openai_structured_output,
+    create_openai_client,
 )
+
+load_dotenv()
 
 # ISO 639-2 language codes supported by Tesseract OCR
 SupportedLanguages = Literal[
@@ -72,14 +76,8 @@ class DetectedLanguage(BaseModel):
 
 class LanguageDetector:
     def __init__(self):
-        try:
-            self.client = AnthropicClient()
-        except Exception as e:
-            if "api_key" in str(e):
-                raise ValueError(
-                    "Anthropic API key not found. Please set the ANTHROPIC_API_KEY environment variable."
-                ) from e
-            raise
+        """Initialize language detector with OpenAI client"""
+        self.client = create_openai_client()
 
     def get_sample_pages_text(self, pdf_path: str, num_samples: int = 3) -> str:
         """
@@ -146,7 +144,7 @@ class LanguageDetector:
 
     def detect_language(self, text_sample: str) -> str:
         """
-        Detects the language of a text sample using Anthropic API with structured output.
+        Detects the language of a text sample using OpenAI with structured output.
 
         Args:
             text_sample: A sample of text to detect the language from.
@@ -160,51 +158,30 @@ class LanguageDetector:
         # Use more text for better detection (up to 2000 chars)
         sample_for_detection = text_sample[:2000]
 
-        try:
-            # Use the same pattern as in openai_utils.py
-            system_prompt = """You are a language detection expert. Analyze the provided text and identify its language.
+        user_prompt = f"""Detect the language of this text:
 
-            Consider these factors:
-            1. Vocabulary and common words
-            2. Character sets and scripts
-            3. Grammar patterns
-            4. If the text appears to be mixed languages, identify the primary/dominant language
-            5. If you cannot determine with certainty, default to 'eng' (English)"""
+{sample_for_detection}"""
 
-            user_prompt = f"Detect the language of this text:\n\n{sample_for_detection}"
+        system_prompt = """You are a language detection expert. Analyze the provided text and identify its language.
 
-            # Use the parse_with_structured_output function
-            result = call_anthropic_structured_output(
-                client=self.client,
-                model="claude-haiku-4-5",
-                system_prompt=system_prompt,
-                user_prompt=user_prompt,
-                output_schema=DetectedLanguage,
-                temperature=0.1,
-            )
+Consider these factors:
+1. Vocabulary and common words
+2. Character sets and scripts
+3. Grammar patterns
+4. If the text appears to be mixed languages, identify the primary/dominant language
+5. If you cannot determine with certainty, default to 'eng' (English)
 
-            return result.language
+Return your answer as JSON with the ISO 639-2 three-letter language code."""
 
-        except Exception as e:
-            print(f"Warning: Language detection failed with error: {e}")
-            # If structured output fails, try a simple approach
-            try:
-                return self._simple_language_detection(sample_for_detection)
-            except Exception:
-                return "eng"  # Default to English on any error
-
-    def _simple_language_detection(self, text_sample: str) -> str:
-        """
-        Fallback simple language detection without structured output.
-        """
-        response = self.client.generate_text(
-            prompt=f"Language code for: {text_sample[:500]}",
-            model="claude-haiku-4-5",
-            max_tokens=500,
+        # Use OpenAI structured output
+        result: DetectedLanguage = call_openai_structured_output(
+            client=self.client,
+            model="gpt-4.1-mini",
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            output_schema=DetectedLanguage,
+            temperature=0.1,
         )
 
-        code = response.strip().lower()
-        # Validate it's one of our supported languages
-        if code in {lang for lang in SupportedLanguages.__args__}:
-            return code
-        return "eng"
+        print("Detected language: ", result.language)
+        return result.language

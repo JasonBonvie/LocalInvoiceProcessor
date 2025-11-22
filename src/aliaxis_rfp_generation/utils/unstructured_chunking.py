@@ -114,6 +114,7 @@ class ChunkPdf:
         elements = partition_pdf(
             filename=pdf_path,
             strategy="hi_res",
+            hi_res_model_name="yolox",
             languages=detected_lang,
             include_page_breaks=True,
             infer_table_structure=True,
@@ -125,10 +126,10 @@ class ChunkPdf:
         # Chunk elements with semantic boundaries preserved
         chunks = chunk_by_title(
             elements,
-            max_characters=3500,
-            new_after_n_chars=2500,
-            combine_text_under_n_chars=500,
-            overlap=600,
+            max_characters=4500,
+            new_after_n_chars=3500,
+            combine_text_under_n_chars=1000,
+            overlap=800,
             overlap_all=False,
             multipage_sections=True,
             include_orig_elements=True,  # Critical: preserves all original metadata
