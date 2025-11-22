@@ -12,7 +12,6 @@ from crewai_tools import QdrantVectorSearchTool
 from crewai_tools.tools.qdrant_vector_search_tool.qdrant_search_tool import QdrantConfig
 from pydantic import BaseModel, Field
 
-from aliaxis_rfp_generation.guardrail import OpikGuardrail
 from aliaxis_rfp_generation.llm_eval import evaluate_agent_output
 from aliaxis_rfp_generation.prompt_templates import (
     EXTRACTION_TASK_PROMPT,
@@ -37,8 +36,6 @@ class RfpGenerationState(BaseModel):
 
 
 class RFPGenerationFlow(Flow[RfpGenerationState]):
-    opik_guardrail = OpikGuardrail()
-
     qdrant_tool = QdrantVectorSearchTool(
         qdrant_config=QdrantConfig(
             qdrant_url=os.getenv("QDRANT_URL"),
@@ -74,13 +71,13 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
         model="anthropic/claude-haiku-4-5",
         api_key=os.getenv("ANTHROPIC_API_KEY"),
         temperature=0.3,
-        max_tokens=50000,
+        max_tokens=60000,
     )
     llm_extraction = LLM(
         model="anthropic/claude-sonnet-4-5",
         api_key=os.getenv("ANTHROPIC_API_KEY"),
         temperature=0.3,
-        max_tokens=50000,
+        max_tokens=60000,
     )
 
     @start()
@@ -98,116 +95,138 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
 
         return chunks
 
-    @listen(extract_pdf_data)
-    def test_evaluate_agent_output(self, chunks):
-        """Test extraction with only chunk 6"""
-        # Check if we have at least 7 chunks (index 6)
-        if len(chunks) <= 6:
-            print(
-                f"Warning: Only {len(chunks)} chunks available. Using last chunk instead."
-            )
-            chunk_index = len(chunks) - 1
-        else:
-            chunk_index = 6
-
-        # Get chunk 6 (or last available chunk)
-        chunk_data = chunks[chunk_index]
-        print(f"Testing with chunk {chunk_index}")
-        print(f"Chunk text preview: {chunk_data['chunk_text'][:500]}...")
-
-        # Generate extraction plan for this chunk
-        language = "German"  # Assuming German based on the PDF
-        print("Generating extraction plan...")
-        plan = self.llm_planning.call(
-            PLAN_GENERATION_PROMPT.format(
-                language=language,
-                chunk_data=json.dumps(chunk_data, ensure_ascii=False, indent=2),
-            )
-        )
-
-        # Save plan for inspection
-        os.makedirs("tmp", exist_ok=True)
-        with open("tmp/extraction_plan_chunk_6.md", "w", encoding="utf-8") as f:
-            f.write(plan)
-        print("Extraction plan saved to tmp/extraction_plan_chunk_6.md")
-
-        # Create extraction agent with guardrail
-        agent = Agent(
-            role="Product Requirements Analyst",
-            goal="Identify and match RFP product requirements with catalogue items",
-            backstory="Expert in analyzing technical specifications and matching products based on compliance requirements.",
-            verbose=True,
-            tools=[self.qdrant_tool],
-            guardrail=evaluate_agent_output(
-                chunk_text=json.dumps(chunk_data, ensure_ascii=False),
-                extraction_plan=plan,
-                threshold=0.7,
-            ),
-            guardrail_max_retries=4,
-            llm=self.llm_extraction,
-        )
-
-        # Format the extraction task
-        task = EXTRACTION_TASK_PROMPT.format(
-            plan=plan, chunk_data=json.dumps(chunk_data, ensure_ascii=False, indent=2)
-        )
-
-        print("Executing extraction...")
-        result = agent.kickoff(task, response_format=RFPExtractionResult)
-
-        print("=" * 80)
-        print("EXTRACTION RESULT:")
-        print("=" * 80)
-        print(result.pydantic)
-
-        return result.pydantic
-
     # @listen(extract_pdf_data)
-    # async def analyze_chunks(self, chunks):
-    #     """Analyze each chunk to extract product requirements asynchronously with max 3 concurrent agents"""
-    #     language = "German"
-    #     semaphore = asyncio.Semaphore(5)
+    # def test_evaluate_agent_output(self, chunks):
+    #     """Test extraction with only chunk 6"""
+    #     # Check if we have at least 7 chunks (index 6)
+    #     if len(chunks) <= 6:
+    #         print(
+    #             f"Warning: Only {len(chunks)} chunks available. Using last chunk instead."
+    #         )
+    #         chunk_index = len(chunks) - 1
+    #     else:
+    #         chunk_index = 6
+
+    #     # Get chunk 6 (or last available chunk)
+    #     chunk_data = chunks[chunk_index]
+    #     print(f"Testing with chunk {chunk_index}")
+    #     print(f"Chunk text preview: {chunk_data['chunk_text'][:500]}...")
+
+    #     # Generate extraction plan for this chunk
+    #     language = "German"  # Assuming German based on the PDF
+    #     print("Generating extraction plan...")
+    #     plan = self.llm_planning.call(
+    #         PLAN_GENERATION_PROMPT.format(
+    #             language=language,
+    #             chunk_data=json.dumps(chunk_data, ensure_ascii=False, indent=2),
+    #         )
+    #     )
+
+    #     # Save plan for inspection
     #     os.makedirs("tmp", exist_ok=True)
+    #     with open("tmp/extraction_plan_chunk_6.md", "w", encoding="utf-8") as f:
+    #         f.write(plan)
+    #     print("Extraction plan saved to tmp/extraction_plan_chunk_6.md")
 
-    #     # Generate plans for all chunks asynchronously
-    #     plan_tasks = [
-    #         self.generate_plan(chunk_data, language, idx)
-    #         for idx, chunk_data in enumerate(chunks)
-    #     ]
-    #     chunk_plans = await asyncio.gather(*plan_tasks)
+    #     # Create extraction agent with guardrail
+    #     agent = Agent(
+    #         role="Product Requirements Analyst",
+    #         goal="Identify and match RFP product requirements with catalogue items",
+    #         backstory="Expert in analyzing technical specifications and matching products based on compliance requirements.",
+    #         verbose=True,
+    #         tools=[self.qdrant_tool],
+    #         guardrail=evaluate_agent_output(
+    #             chunk_text=json.dumps(chunk_data, ensure_ascii=False),
+    #             extraction_plan=plan,
+    #             threshold=0.7,
+    #         ),
+    #         guardrail_max_retries=4,
+    #         llm=self.llm_extraction,
+    #     )
 
-    #     tasks = []
-    #     for chunk_data, plan in chunk_plans:
-    #         agent = Agent(
-    #             role="Product Requirements Analyst",
-    #             goal="Identify and match RFP product requirements with catalogue items",
-    #             backstory="Expert in analyzing technical specifications and matching products based on compliance requirements.",
-    #             verbose=True,
-    #             tools=[self.qdrant_tool],
-    #             # mcps=[
-    #             #     f"https://mcp.firecrawl.dev/{os.getenv('FIRECRAWL_API_KEY')}/v2/mcp"
-    #             # ],
-    #             guardrail=evaluate_agent_output(
-    #                 chunk_text=chunk_data,
-    #                 extraction_plan=plan,
-    #                 threshold=0.7,
-    #             ),
-    #             guardrail_max_retries=4,
-    #             llm=self.llm_extraction,
-    #         )
-    #         task = EXTRACTION_TASK_PROMPT.format(plan=plan, chunk_data=chunk_data)
-    #         tasks.append(
-    #             self.run_agent_with_semaphore(
-    #                 agent, task, RFPExtractionResult, semaphore
-    #             )
-    #         )
+    #     # Format the extraction task
+    #     task = EXTRACTION_TASK_PROMPT.format(
+    #         plan=plan, chunk_data=json.dumps(chunk_data, ensure_ascii=False, indent=2)
+    #     )
 
-    #     if tasks:
-    #         results = await asyncio.gather(*tasks)
-    #         for result in results:
-    #             self.state.full_extraction_results.append(result)
+    #     print("Executing extraction...")
+    #     result = agent.kickoff(task, response_format=RFPExtractionResult)
 
-    #     return self.state.model_dump()
+    #     print("=" * 80)
+    #     print("EXTRACTION RESULT:")
+    #     print("=" * 80)
+    #     print(result.pydantic)
+
+    # return result.pydantic
+
+    @listen(extract_pdf_data)
+    async def analyze_chunks(self, chunks):
+        """Analyze each chunk to extract product requirements asynchronously with max 3 concurrent agents"""
+        language = "German"
+        semaphore = asyncio.Semaphore(3)
+        os.makedirs("tmp", exist_ok=True)
+
+        # Generate plans for all chunks asynchronously
+        plan_tasks = [
+            self.generate_plan(chunk_data, language, idx)
+            for idx, chunk_data in enumerate(chunks)
+        ]
+        chunk_plans = await asyncio.gather(*plan_tasks)
+
+        tasks = []
+        for chunk_data, plan in chunk_plans:
+            agent = Agent(
+                role="Product Requirements Analyst",
+                goal="Identify and match RFP product requirements with catalogue items",
+                backstory="Expert in analyzing technical specifications and matching products based on compliance requirements.",
+                verbose=True,
+                tools=[self.qdrant_tool],
+                guardrail=evaluate_agent_output(
+                    chunk_text=chunk_data,
+                    extraction_plan=plan,
+                    threshold=0.7,
+                ),
+                guardrail_max_retries=4,
+                llm=self.llm_extraction,
+            )
+            task = EXTRACTION_TASK_PROMPT.format(plan=plan, chunk_data=chunk_data)
+            tasks.append(
+                self.run_agent_with_semaphore(
+                    agent, task, RFPExtractionResult, semaphore
+                )
+            )
+
+        if tasks:
+            results = await asyncio.gather(*tasks)
+
+            # Filter None values and track statistics
+            failed_chunks = []
+
+            for idx, result in enumerate(results):
+                if result is not None:
+                    self.state.full_extraction_results.append(result)
+                else:
+                    failed_chunks.append(idx)
+
+            # Save extraction results to JSON
+            try:
+                os.makedirs("tmp", exist_ok=True)
+                json_data = [
+                    result.model_dump() for result in self.state.full_extraction_results
+                ]
+
+                with open(
+                    "tmp/full_extraction_results.json", "w", encoding="utf-8"
+                ) as f:
+                    json.dump(json_data, f, indent=2, ensure_ascii=False, default=str)
+
+                print(
+                    f"✓ Saved {len(json_data)} extraction results to tmp/full_extraction_results.json"
+                )
+            except Exception as e:
+                print(f"⚠ Failed to save extraction results to JSON: {e}")
+
+        return self.state.model_dump()
 
     # @listen(analyze_chunks)
     # def cleanup(self):

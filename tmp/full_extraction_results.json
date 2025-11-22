@@ -1,0 +1,836 @@
+[
+  {
+    "products": [
+      {
+        "rfp_product": {
+          "product_name": "Kanalrohre aus PE-HD (Polyethylen hoher Dichte)",
+          "product_description": "Kanalrohre extrudiert und Formstücke aus PE 80, Reihe 4 (SDR 17,6) nach DIN 8074/75 bzw. DIN 19537 mit fenstergrauer Innenfläche nach RAL 7040 oder vergleichbarer Farbe für Schmutzwasserkanäle und -leitungen. Sortenfreies PE-Neumaterial ohne Recyclingzusätze. Sichtbare Rohr- und Formstückinnenflächen mit heller Farbe der Innenrohrwand nach RAL 7040 oder vergleichbar. Rohrfarbe außen schwarz mindestens 2/3 der Wanddicke. Lieferlänge 3 m.",
+          "position_number": null
+        },
+        "catalogue_matches": [
+          {
+            "sku": "100300517",
+            "product_name": "Rohr, PE 100, SDR 17",
+            "match_score": "POOR",
+            "dimension_match": "Keine spezifischen DN-Angaben im RFP - Produktreihe verfügbar von d32 bis d800",
+            "source_page": 72,
+            "confidence": 0.35
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "products": [
+      {
+        "rfp_product": {
+          "product_name": "Kanalrohre (PE-HD) mit Elektroschweißmuffen-Verbindung",
+          "product_description": "Kunststoffrohre aus PE-HD zur Verlegung in Entwässerungskanälen, verlegt auf verdichteter Kiessandrohrsohle mit Laserausrichtung (lage- und höhenmäßig). Rohre werden mittels Elektroschweißmuffen als Abwassermuffe (AM) verbunden gemäß DIN 19537. Material: PE-HD, Verbindungsart: Elektroschweißmuffen (Abwassermuffe AM), Standard: DIN 19537, Auflager: Kiessandauflager 120 mm, Laserausrichtung erforderlich.",
+          "position_number": null
+        },
+        "catalogue_matches": [
+          {
+            "sku": "680007",
+            "product_name": "FRIAFIT Muffe ohne Anschlag AM, SDR 17 - d 280",
+            "match_score": "GOOD",
+            "dimension_match": "d=280mm example - DN not specified in RFP",
+            "source_page": 83,
+            "confidence": 0.75
+          },
+          {
+            "sku": "680001",
+            "product_name": "FRIAFIT Muffe ohne Anschlag AM, SDR 17 - d 110",
+            "match_score": "GOOD",
+            "dimension_match": "d=110mm example - DN not specified in RFP",
+            "source_page": 83,
+            "confidence": 0.75
+          },
+          {
+            "sku": "680005",
+            "product_name": "FRIAFIT Muffe ohne Anschlag AM, SDR 17 - d 225",
+            "match_score": "GOOD",
+            "dimension_match": "d=225mm example - DN not specified in RFP",
+            "source_page": 83,
+            "confidence": 0.75
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Abwassereinschiebmuffe (AEM) mit PE-HD Abwasserschachtfutter (ASF)",
+          "product_description": "Verbindungssystem für Rohre in Schächten und Bauwerken. AEM wird in ASF eingesteckt. ASF ist werksmäßig im Fertigteil eingebaut. Verbindung mit elastomeren Dichtringen (2x) und wasserquellfähigem Dichtring (1x) für wasserdichte Einbindung. Material ASF: PE-HD, Standard: DVS 2207, Einstecktiefe AEM in ASF: mindestens 135 mm, ASF Länge: mindestens 135 mm, Verankerungsstege auf gesamter Umfangseite, korrosionsbeständig.",
+          "position_number": null
+        },
+        "catalogue_matches": [
+          {
+            "sku": "680407",
+            "product_name": "FRIAFIT Abwasserschachtfutter ASF - Rohr d 280",
+            "match_score": "EXCELLENT",
+            "dimension_match": "L=135mm exact match, d=280mm example",
+            "source_page": 84,
+            "confidence": 0.9
+          },
+          {
+            "sku": "680207",
+            "product_name": "FRIAFIT Abwassereinschubmuffe AEM - d 280",
+            "match_score": "EXCELLENT",
+            "dimension_match": "t=135mm (insertion depth) exact match, d=280mm example",
+            "source_page": 85,
+            "confidence": 0.9
+          },
+          {
+            "sku": "680401",
+            "product_name": "FRIAFIT Abwasserschachtfutter ASF - Rohr d 110",
+            "match_score": "EXCELLENT",
+            "dimension_match": "L=135mm exact match, d=110mm example",
+            "source_page": 84,
+            "confidence": 0.9
+          },
+          {
+            "sku": "680201",
+            "product_name": "FRIAFIT Abwassereinschubmuffe AEM - d 110",
+            "match_score": "EXCELLENT",
+            "dimension_match": "t=135mm (insertion depth) exact match, d=110mm example",
+            "source_page": 85,
+            "confidence": 0.9
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Abwassersattel Top-Loading (ASA-TL) PE-HD",
+          "product_description": "Kompaktteil aus PE-HD für Anbindung von Anschlussleitungen (Grundstücksanschlüsse). Besteht aus Aufschweißsattel mit integrierter Schweißmuffe. Wird mittels Aufspann- und Anbohrgerät FWFIT oder gleichwertiger Art auf PE-HD-Kanal fixiert. Material: PE-HD, Abgang Durchmesser (DA): 160 mm, Befestigungsart: Aufschweißsattel mit integrierter Schweißmuffe, Anwendung: Grundstücksanschlüsse.",
+          "position_number": null
+        },
+        "catalogue_matches": [
+          {
+            "sku": "682625",
+            "product_name": "FRIAFIT Abwassersattel ASA VL KG 160 (Vakuum-Loading) - d1 280, d2 160",
+            "match_score": "GOOD",
+            "dimension_match": "d2=160mm (outlet) exact match, d1=280mm main pipe example",
+            "source_page": 88,
+            "confidence": 0.7
+          },
+          {
+            "sku": "682639",
+            "product_name": "FRIAFIT Abwassersattel ASA VL 160 (Vakuum-Loading) - d1 630-900, d2 160",
+            "match_score": "GOOD",
+            "dimension_match": "d2=160mm (outlet) exact match, d1=630-900mm main pipe range",
+            "source_page": 86,
+            "confidence": 0.7
+          },
+          {
+            "sku": "682624",
+            "product_name": "FRIAFIT Abwassersattel ASA VL KG 160 (Vakuum-Loading) - d1 225/250, d2 160",
+            "match_score": "GOOD",
+            "dimension_match": "d2=160mm (outlet) exact match, d1=225/250mm main pipe example",
+            "source_page": 88,
+            "confidence": 0.7
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "products": [
+      {
+        "rfp_product": {
+          "product_name": "PE-HD Rohr DA 280 mm, PE 80, Abwasserrohr einschließlich AM-Muffe",
+          "product_description": "PE-HD Abwasserrohr DA 280 mm, Reihe 4, PE 80, SDR 17,6 mit integrierter Anschmelzmuffe (AM) zum Verschweißen mit PE-HD-Rohren nach DIN 8074/8075. System kompatibel mit Friafit der Friatec AG oder gleichwertiger Art. Verlegung nach DIN EN 1610 als Abwasserkanal.",
+          "position_number": "1.4.10"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "680007",
+            "product_name": "FRIAFIT Muffe ohne Anschlag AM, SDR 17, d=280",
+            "match_score": "PARTIAL",
+            "dimension_match": "d=280 exact match, SDR 17 compatible with SDR 17,6",
+            "source_page": 83,
+            "confidence": 0.65
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "PE-HD Rohr DA 280 mm, Passstück einschließlich AM-Muffe",
+          "product_description": "PE-HD Abwasserrohr DA 280 mm als Passstück (Zuschnitt nach Bedarf) mit integrierter Anschmelzmuffe (AM), Reihe 4, SDR 17,6, PE 80. Abrechnung als Zulage zu Rohrpositionen.",
+          "position_number": "1.4.10"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "680007",
+            "product_name": "FRIAFIT Muffe ohne Anschlag AM, SDR 17, d=280",
+            "match_score": "PARTIAL",
+            "dimension_match": "d=280 exact match, SDR 17 compatible with SDR 17,6",
+            "source_page": 83,
+            "confidence": 0.6
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "PE-HD Abwassereinschubmuffe - AEM, DA 280, PE 100",
+          "product_description": "PE-HD Einschubmuffe (AEM) für Abwasserleitungen, Außendurchmesser 280 mm, Materialklasse PE 100. Zum Einbau in bestehende PE-HD-Rohrleitungen DA 280 mm. Mit integrierter Heizwendel auf jeder Verbindungsseite bzw. Muffeninnenseite, unlösbar verankert, ohne PE-Ummantelung zur optimalen Wärmeübertragung.",
+          "position_number": null
+        },
+        "catalogue_matches": [
+          {
+            "sku": "680207",
+            "product_name": "FRIAFIT Abwassereinschubmuffe AEM, d=280, PE 100",
+            "match_score": "EXCELLENT",
+            "dimension_match": "d=280 exact match, PE 100 exact match",
+            "source_page": 85,
+            "confidence": 0.95
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Formstücke DA 280 mm, SDR 17,6, Reihe 4",
+          "product_description": "PE-HD Formstücke (Rohrbiegungen, T-Stücke, Übergänge o.ä.) mit Außendurchmesser 280 mm, Reihe 4, SDR 17,6. Werden übermessen und als Zulage zu den Rohrpositionen abgerechnet.",
+          "position_number": null
+        },
+        "catalogue_matches": [
+          {
+            "sku": "681022",
+            "product_name": "FRIAFIT Abwasserbogen 30° (Stutzenfitting), d=280, SDR 17",
+            "match_score": "GOOD",
+            "dimension_match": "d=280 exact match, SDR 17 compatible with SDR 17,6",
+            "source_page": 93,
+            "confidence": 0.75
+          },
+          {
+            "sku": "681206",
+            "product_name": "FRIAFIT Abwasserbogen 60° (Stutzenfitting), d=280, SDR 17",
+            "match_score": "GOOD",
+            "dimension_match": "d=280 exact match, SDR 17 compatible with SDR 17,6",
+            "source_page": 94,
+            "confidence": 0.75
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "products": [
+      {
+        "rfp_product": {
+          "product_name": "PE-HD Abwassereinschubmuffe - AEM",
+          "product_description": "PE-HD Abwassereinschubmuffe - AEM, PE 100 zur Einbindung von PE-HD-Rohr DA 280 mm, SDR 17,6, Reihe 4, mit 2 Dichtringen und wasserquellfähiger Rundprofildichtung",
+          "position_number": "1.4.30"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "680207",
+            "product_name": "FRIAFIT Abwassereinschubmuffe AEM PE 100",
+            "match_score": "EXCELLENT",
+            "dimension_match": "d=280 exact match, D=315, L=220, t=135",
+            "source_page": 85,
+            "confidence": 0.95
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Steinzeugrohre DN 250, TKL 160",
+          "product_description": "Steinzeugrohre nach DIN EN 295 liefern und gemäß DIN EN 1610 verlegen. Nennweite DN 250, Tragfähigkeitsklasse 160 (Normallastreihe N), Scheiteldruckkraft FN 40 kN/m, Dichtung Steckmuffe K, Verbindungssystem C, Baulänge 2,00/2,50 m, innen und außen glasiert",
+          "position_number": "1.4.60"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "NOT_AVAILABLE",
+            "product_name": "Steinzeug pipes not in catalogue",
+            "match_score": "NONE",
+            "dimension_match": "Catalogue contains only PE pipes and PE-to-Steinzeug connection fittings (e.g., USTZ transition pieces, ASA MULTI connectors for DN 250 Steinzeug). Actual Steinzeug pipes are not part of the Aliaxis product range.",
+            "source_page": null,
+            "confidence": 0.0
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Steinzeug-Gelenkstücke Ablauf (GA) DN 300, TKL 160",
+          "product_description": "Steinzeug-Gelenkstücke Ablauf (GA) nach DIN EN 295, Nennweite DN 300, Tragfähigkeitsklasse 160 (Normallastreihe N), Scheiteldruckkraft FN 40 kN/m, Dichtung Steckmuffe K, Verbindungssystem C, Baulänge 0,75 m, innen und außen glasiert, für den Ablauf bzw. als Passstücke",
+          "position_number": "1.4.70"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "NOT_AVAILABLE",
+            "product_name": "Steinzeug fittings not in catalogue",
+            "match_score": "NONE",
+            "dimension_match": "Catalogue contains only PE products. Steinzeug (stoneware) fittings and pipes are not part of the Aliaxis Deutschland product range. Only PE-to-Steinzeug connection pieces available (e.g., Best.-Nr. 682651 for DN 300/350 Steinzeug connection).",
+            "source_page": null,
+            "confidence": 0.0
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Steinzeugrohr DN 200 als Passstück",
+          "product_description": "Steinzeugrohr EN 295-1 - DN 200 - FN 32 - C, RAL geschützt oder mit MPA-Prüfzeichen als Passstück",
+          "position_number": "1.4.80"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "NOT_AVAILABLE",
+            "product_name": "Steinzeug pipes not in catalogue",
+            "match_score": "NONE",
+            "dimension_match": "Catalogue scope limited to PE (polyethylene) piping systems. Steinzeug (stoneware ceramic) pipes are not manufactured or distributed by Aliaxis Deutschland. The catalogue only contains PE pipes and transition fittings to connect PE systems to existing Steinzeug infrastructure.",
+            "source_page": null,
+            "confidence": 0.0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "products": [
+      {
+        "rfp_product": {
+          "product_name": "Manschettendichtungen für Rohre DN 250 Stz",
+          "product_description": "Manschettendichtungen nach DIN EN 295, Teil 4, zum Liefern und Einbauen für die Verbindung von Steinzeugrohren. Manschettendichtung DN 250, TKL 34, Typ 2B, Marke Steinzeug oder gleichwertig, d3-Bereich 285-310 mm, Breite 190 mm als Muffenlose Verbindung, fachgerecht und wasserdicht nach Herstellerverarbeitungsrichtlinien einzubauen.",
+          "position_number": "1.4.90"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "NOT_FOUND",
+            "product_name": "Keine Steinzeug-Manschettendichtungen im Katalog",
+            "match_score": "NONE",
+            "dimension_match": "Aliaxis-Katalog enthält keine Steinzeug-Rohrverbindungsprodukte",
+            "source_page": null,
+            "confidence": 0.0
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "prov. SW-Rohranschluss (Stettiner) bei S103 aus PVC DN 160 an PE-HD Rohr DA 280 mm",
+          "product_description": "Provisorischer Übergang zur Verbindung des bestehenden, in Betrieb befindlichen SW-Kanals Stettiner Straße aus DN 250 STZ an das neue PE-HD Rohr DA 280 mm. Dichte Herstellung aus PVC Rohr DN 160. Einschließlich Schmutzwasserhaltung in der bestehenden Kanalisation DN 250 Stz für ordnungsgemäße Durchführung der Arbeiten. Alle Materialien und Abdichtung der Anschlüsse inklusive. Materialien: PVC Rohr DN 250/160 (Gesamtlänge bis 10,00 m in Einzellängen), 6 Stück Bögen (30°-45°), Rohrkupplung/Rohrverbinder. Dichtungsarbeiten und Trennschnitt DN 250 Stz durchführen.",
+          "position_number": "1.4.110"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "102800517",
+            "product_name": "PE 100 Rohr SDR 17, d=280mm",
+            "match_score": "PARTIAL",
+            "dimension_match": "d=280 exact match für Zielrohr",
+            "source_page": 72,
+            "confidence": 0.85
+          },
+          {
+            "sku": "681104",
+            "product_name": "Abwasserbogen ABMS 30° d=160",
+            "match_score": "PARTIAL",
+            "dimension_match": "d=160, 30° Winkel - PE-HD statt PVC",
+            "source_page": 91,
+            "confidence": 0.65
+          },
+          {
+            "sku": "681105",
+            "product_name": "Abwasserbogen ABMS 45° d=160",
+            "match_score": "PARTIAL",
+            "dimension_match": "d=160, 45° Winkel - PE-HD statt PVC",
+            "source_page": 91,
+            "confidence": 0.65
+          },
+          {
+            "sku": "682630",
+            "product_name": "Übergangsmuffe PE-PVC/PP AMKG d=160 DN=150",
+            "match_score": "GOOD",
+            "dimension_match": "d=160 für PE-PVC Übergang",
+            "source_page": 91,
+            "confidence": 0.75
+          },
+          {
+            "sku": "UR-02R2X266",
+            "product_name": "Ultra-Range Kupplung DN 250 d=266,2-300,2",
+            "match_score": "GOOD",
+            "dimension_match": "DN 250 für Steinzeug-Anschluss, d-Bereich passt",
+            "source_page": 156,
+            "confidence": 0.8
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "prov. SW-Rohranschluss (Stralsunder) bei S106 aus PVC DN 160 an PE-HD Rohr DA 280 mm",
+          "product_description": "Provisorischer Übergang zur Verbindung des bestehenden, in Betrieb befindlichen SW-Kanals Stralsunder Straße aus DN 250 STZ an das neue PE-HD Rohr DA 280 mm. Dichte Herstellung aus PVC Rohr DN 160. Einschließlich Regenwasserhaltung in der bestehenden Kanalisation DN 250 Stz für ordnungsgemäße Durchführung der Arbeiten. Alle Materialien und Abdichtung der Anschlüsse inklusive. Materialien: PVC Rohr DN 250/160 (Gesamtlänge bis 10,00 m in Einzellängen), 6 Stück Bögen (30°-45°), Rohrkupplung/Rohrverbinder. Dichtungsarbeiten und Trennschnitt DN 250 Stz durchführen.",
+          "position_number": "1.4.120"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "102800517",
+            "product_name": "PE 100 Rohr SDR 17, d=280mm",
+            "match_score": "PARTIAL",
+            "dimension_match": "d=280 exact match für Zielrohr",
+            "source_page": 72,
+            "confidence": 0.85
+          },
+          {
+            "sku": "681104",
+            "product_name": "Abwasserbogen ABMS 30° d=160",
+            "match_score": "PARTIAL",
+            "dimension_match": "d=160, 30° Winkel - PE-HD statt PVC",
+            "source_page": 91,
+            "confidence": 0.65
+          },
+          {
+            "sku": "681105",
+            "product_name": "Abwasserbogen ABMS 45° d=160",
+            "match_score": "PARTIAL",
+            "dimension_match": "d=160, 45° Winkel - PE-HD statt PVC",
+            "source_page": 91,
+            "confidence": 0.65
+          },
+          {
+            "sku": "682630",
+            "product_name": "Übergangsmuffe PE-PVC/PP AMKG d=160 DN=150",
+            "match_score": "GOOD",
+            "dimension_match": "d=160 für PE-PVC Übergang",
+            "source_page": 91,
+            "confidence": 0.75
+          },
+          {
+            "sku": "UR-02R2X266",
+            "product_name": "Ultra-Range Kupplung DN 250 d=266,2-300,2",
+            "match_score": "GOOD",
+            "dimension_match": "DN 250 für Steinzeug-Anschluss, d-Bereich passt",
+            "source_page": 156,
+            "confidence": 0.8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "products": [
+      {
+        "rfp_product": {
+          "product_name": "prov. SW-Rohranschluss (Kösliner) bei S107 aus PVC DN 160 an PE-HD Rohr DA 280 mm",
+          "product_description": "Provisorischer Übergang aus PVC Rohr DN 160 zur Verbindung des bestehenden SW-Kanals Kösliner Straße (DN 250 STZ) mit neuem PE-HD Rohr DA 280 mm. Einschließlich Regenwasserhaltung in bestehender Kanalisation DN 250 STZ, Dichtungsarbeiten, Trennschnitt DN 250 STZ und Entsorgung des Abbruchmaterials. Materialien: PVC Rohr DN 250/160, Gesamtlänge bis 10,00m, 6 Bögen (30°-45°), Rohrkupplung/Rohrverbinder.",
+          "position_number": "1.4.130"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "682617",
+            "product_name": "Übergangsstück PE-PVC/PP UKG",
+            "match_score": "PARTIAL",
+            "dimension_match": "d=160, DN=150 - Übergangsstück für PE-HD zu PVC/PP",
+            "source_page": 92,
+            "confidence": 0.65
+          },
+          {
+            "sku": "682630",
+            "product_name": "Übergangsmuffe PE-PVC/PP AMKG",
+            "match_score": "PARTIAL",
+            "dimension_match": "d=160, DN=150 - Alternative Übergangsmuffe",
+            "source_page": 91,
+            "confidence": 0.6
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "PE-HD Abwassersattel - ASA-TL, DA 280/160, PE 100",
+          "product_description": "PE-HD Abwassersattel zur Einbindung von Hausanschlussleitung an Hauptrohr DA 280 aus PE80. Einbau mittels Fratop Aufspannvorrichtung (Top-Loading). Spezifikationen: DA1=280mm, DA2=160mm, PE 100, SDR 17,6, Reihe 4.",
+          "position_number": "1.4.140"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "682625",
+            "product_name": "Abwassersattel Vakuum-Loading ASA VL KG 160",
+            "match_score": "GOOD",
+            "dimension_match": "d1=280, d2=160, DN=150 - exakte Dimensionsübereinstimmung",
+            "source_page": 88,
+            "confidence": 0.85
+          },
+          {
+            "sku": "682614",
+            "product_name": "Übergangssattel Vakuum-Loading ASA VL KG 160",
+            "match_score": "GOOD",
+            "dimension_match": "d1=280, d2=160, DN=150 - Alternative mit Steckmuffe",
+            "source_page": 87,
+            "confidence": 0.8
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Übergangsstück UKG DA160/150",
+          "product_description": "Übergangsstück aus PE-HD mit Länge ca. 30 cm zur Verbindung beim Übergang von PE-HD Rohren DA 160 mm, PE 80, SDR 17.6, Wandstärke s=9,1mm auf PP/PVC Rohre DA 160 mm, Wandstärke s=4,9mm. Mit einseitig angeformter Steckmuffe KGEM und integrierter SBR-Lippendichtung, Zentrierring aus POM. Hersteller: Friatec oder gleichwertiger Art. Innendurchmesser-Ausgleich von 141,8 mm auf 150,2 mm ohne innere Kante.",
+          "position_number": "1.4.150"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "682617",
+            "product_name": "Übergangsstück PE-PVC/PP UKG",
+            "match_score": "EXCELLENT",
+            "dimension_match": "d=160, DN=150, L=194mm (~30cm) - exakte Übereinstimmung aller Spezifikationen",
+            "source_page": 92,
+            "confidence": 0.95
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "BI-Adapter DN 300 mit VPC270, 2-tlg.",
+          "product_description": "Zweiteiliger BI-Adapter DN 300 mit VPC270. Beschreibung im RFP unvollständig - nur Titel vorhanden.",
+          "position_number": "1.4.160"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "672019",
+            "product_name": "FRIAGRIP Flanschadapter DN 300",
+            "match_score": "POOR",
+            "dimension_match": "DN=300, d=315,0-356,0 - Flanschadapter, aber kein spezifischer BI-Adapter oder VPC270",
+            "source_page": 141,
+            "confidence": 0.4
+          },
+          {
+            "sku": "670019",
+            "product_name": "FRIAGRIP Flanschadapter DN 300 (NBR)",
+            "match_score": "POOR",
+            "dimension_match": "DN=300, d=315,0-356,0 - Alternative mit NBR-Dichtung",
+            "source_page": 141,
+            "confidence": 0.35
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "products": [
+      {
+        "rfp_product": {
+          "product_name": "BI-Adapter DN 300 mit VPC270, 2-tlg.",
+          "product_description": "BI-Adapter Nennweite DN 300 mit DIBt-Zulassung zum formschlüssigen Verbinden von zwei Abwasserrohren DN 300 mit kreisrundem Innendurchmesser 300 ± 5 mm und beliebiger Außengeometrie (z.B. Betonrohr mit Fuß, Scheitelverstärkung). Bestehend aus zwei zylindrischen Innenhülsen, zwei Spreizkeilen, Nennweitengravur aus nicht rostendem Stahl, zwei EPDM-Dichtungselementen, inklusive Schlagholz und Betongleitmittel. In Kombination mit Funke VPC-Rohrkupplung 270 (Spannbereich 270–324 mm).",
+          "position_number": "1.4.160"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "NOT_FOUND",
+            "product_name": "BI-Adapter DN 300 - Not available in catalogue",
+            "match_score": "NONE",
+            "dimension_match": "DN 300 required but not found in Aliaxis catalogue",
+            "source_page": null,
+            "confidence": 0.0
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "PE-HD Rohr DA 160 mm, PE 80, Abwasserrohr einschl. AM-Muffe",
+          "product_description": "PE-HD Abwasserkanal nach DIN EN 1610 aus PE-HD Rohren DA 160 mm (entspricht DN 150 mm), Reihe 4, PE 80, SDR 17,6. Passend zum Abwassersystem Friafit der Friatec AG oder gleichwertiger Art. Lieferung in Teilängen mit AM-Muffe.",
+          "position_number": "1.7.80"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "101600517",
+            "product_name": "PE 100 Rohr, SDR 17, d=160 mm",
+            "match_score": "PARTIAL",
+            "dimension_match": "d=160 exact match, but PE 100 instead of PE 80, SDR 17 instead of SDR 17.6",
+            "source_page": 72,
+            "confidence": 0.65
+          },
+          {
+            "sku": "680002",
+            "product_name": "FRIAFIT AM Muffe ohne Anschlag, SDR 17, d=160",
+            "match_score": "GOOD",
+            "dimension_match": "d=160 exact match, AM-Muffe as specified, PE 100, SDR 17-33 range",
+            "source_page": 83,
+            "confidence": 0.75
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "PE-HD DA 160 mm, Passstück einschl. AM-Muffe als Zulage",
+          "product_description": "PE-HD Passstück DA 160 mm (entspricht DN 150 mm), Reihe 4, SDR 17,6 als Zulage zum Abwassersystem. Nach DIN EN 1610. Mit AM-Muffe.",
+          "position_number": "1.7.100"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "682617",
+            "product_name": "Übergangsstück PE-PVC/PP UKG, d=160, DN 150",
+            "match_score": "PARTIAL",
+            "dimension_match": "d=160, DN 150 exact match, PE 100, can be used as Passstück",
+            "source_page": 92,
+            "confidence": 0.6
+          },
+          {
+            "sku": "680002",
+            "product_name": "FRIAFIT AM Muffe ohne Anschlag, SDR 17, d=160",
+            "match_score": "GOOD",
+            "dimension_match": "d=160 exact match, AM-Muffe component, PE 100, SDR 17-33",
+            "source_page": 83,
+            "confidence": 0.7
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "PE-HD DA 160 PE100 Abwasserbogen -ABS",
+          "product_description": "PE-HD PE100 Bogen DA 160 mm (entspricht DN 150 mm), 30° und 45°, nach DIN 8074/DIN 8075, SDR 17.6, ohne Elektroschweißmuffen, für Elektroschweißung. Frei Baustelle liefern, einschweißen und verlegen. Verlegevorschriften des Herstellers beachten.",
+          "position_number": "1.7.110"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "681104",
+            "product_name": "Abwasserbogen (Muffe/Rohrstutzen) ABMS, d=160, 30°, PE 100",
+            "match_score": "EXCELLENT",
+            "dimension_match": "d=160 exact match, 30° angle exact match, PE 100 as specified",
+            "source_page": 91,
+            "confidence": 0.9
+          },
+          {
+            "sku": "681105",
+            "product_name": "Abwasserbogen (Muffe/Rohrstutzen) ABMS, d=160, 45°, PE 100",
+            "match_score": "EXCELLENT",
+            "dimension_match": "d=160 exact match, 45° angle exact match, PE 100 as specified",
+            "source_page": 91,
+            "confidence": 0.9
+          },
+          {
+            "sku": "681101",
+            "product_name": "Abwasserbogen (Muffe/Muffe) ABM, d=160, 30°, PE 100",
+            "match_score": "GOOD",
+            "dimension_match": "d=160 exact match, 30° angle, PE 100, Muffe/Muffe variant",
+            "source_page": 90,
+            "confidence": 0.85
+          },
+          {
+            "sku": "681102",
+            "product_name": "Abwasserbogen (Muffe/Muffe) ABM, d=160, 45°, PE 100",
+            "match_score": "GOOD",
+            "dimension_match": "d=160 exact match, 45° angle, PE 100, Muffe/Muffe variant",
+            "source_page": 90,
+            "confidence": 0.85
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "PE-HD Abwassersattel - ASA-TL, DA 280/160, PE 100",
+          "product_description": "PE-HD Abwassersattel ASA-TL zur Einbindung der Hausanschlussleitung an das Hauptrohr. DA1 = 280 mm (Hauptrohr), DA2 = 160 mm (Anschlussrohr), PE 100, SDR 17,6, Reihe 4. Mit Fratop Aufspannvorrichtung.",
+          "position_number": "1.7.120"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "682625",
+            "product_name": "Abwassersattel Vakuum-Loading ASA VL KG 160, d1=280, d2=160, DN 150, PE 100",
+            "match_score": "EXCELLENT",
+            "dimension_match": "d1=280 exact match, d2=160 exact match, DN 150, PE 100 as specified, SDR 17",
+            "source_page": 88,
+            "confidence": 0.95
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "products": [
+      {
+        "rfp_product": {
+          "product_name": "PE-HD Abwassersattel - ASA-TL, DA 280/160, PE 100",
+          "product_description": "PE-HD Abwassersattel - ASA-TL, DA1= 280mm DA2= 160 mm, PE 100, SDR 17,6, Reihe 4, zur Einbindung der Hausanschlussleitung an das Hauptrohr DA 280 aus PE80, frei Baustelle liefern, einschweißen und verlegen",
+          "position_number": "2.3.100"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "682625",
+            "product_name": "ASA VL 160 Abwassersattel Vakuum-Loading, SDR 17",
+            "match_score": "GOOD",
+            "dimension_match": "d1=280mm exact match, d2=160mm exact match, DN=150",
+            "source_page": 88,
+            "confidence": 0.82
+          },
+          {
+            "sku": "682614",
+            "product_name": "ASA VL KG 160 Übergangssattel Vakuum-Loading, SDR 17",
+            "match_score": "GOOD",
+            "dimension_match": "d1=280mm exact match, d2=160mm exact match, DN=150",
+            "source_page": 87,
+            "confidence": 0.78
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "products": [
+      {
+        "rfp_product": {
+          "product_name": "Übergangsstück KGUSM DN160",
+          "product_description": "Übergangsstück KGUSM DN160 mm aus PVC für die Verbindung beim Übergang von PE-HD Rohren DA 160 mm, PE 80, SDR 17.6, Wandstärke s= 9,1mm auf Steinzeugrohrmuffe DN 160 mm",
+          "position_number": "2.3.110"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "682623",
+            "product_name": "Übergangsstück PE-Steinzeug USTZ",
+            "match_score": "GOOD",
+            "dimension_match": "d=160 (DA 160mm), DN=150 exact match",
+            "source_page": 92,
+            "confidence": 0.85
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "PVC-U Rohr als Straßenablaufrohr DN/OD 160 mm, Farbe: blau",
+          "product_description": "PVC-U Rohr als Straßenablaufrohr DN/OD 160 mm, Farbe: blau nach DIN EN1610 aus AWADUKT PVC SN10classic-Rohrsystem der Fa. REHAU AG+Co., Hochlast-Kanalrohrsystem, wandverstärkt, aus PVC-U DN/OD 160, ohne Füllstoffe, vollwandig, nicht kerngeschäumt, Farbe: blau, nach DIN EN 1401-1, DIN 19534-3 und DIN 8062 Reihe 3 mit angeformter Steckmuffe und ML-Sicherheitsdichtsystem güteüberwacht, mit Überwachungszeichen, Ringsteifigkeit 8 KN/m² (SN10) nach DIN EN ISO 9969 bzw. SR24 63 KN/m² nach DIN 16961 (Rohrreihe 6)",
+          "position_number": "2.3.120"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "NOT_FOUND",
+            "product_name": "No PVC-U drainage pipes in catalogue",
+            "match_score": "NONE",
+            "dimension_match": "Catalogue does not contain PVC-U Kanalrohre/drainage pipes - only PE-HD systems (FRIAFIT, FRIALEN)",
+            "source_page": null,
+            "confidence": 0.0
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "PVC-U Überschiebmuffen DN/OD 160, Farbe: blau",
+          "product_description": "PVC-U Überschiebmuffen DN/OD 160 liefern und einbauen, Farbe: blau, sonst wie Vorposition (2.3.120)",
+          "position_number": "2.3.170"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "NOT_FOUND",
+            "product_name": "No PVC-U slip couplings in catalogue",
+            "match_score": "NONE",
+            "dimension_match": "Catalogue does not contain PVC-U Überschiebmuffen for drainage - only PE-HD transition fittings available",
+            "source_page": null,
+            "confidence": 0.0
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "PE-HD Rohr DA 160 mm, PE 80, Abwasserrohr einschl. AM-Muffe",
+          "product_description": "PE-HD Rohr DA 160 mm (entspricht DN 150 mm), PE 80, Abwasserrohr einschl. AM-Muffe liefern und fachgerecht einbauen. Passend zum Abwassersystem Friafit der Friatec AG oder gleichwertiger Art. Abwasserkanal DIN EN 1610 aus PE-HD Rohren DA 160 mm (entspricht DN 150 mm), Reihe 4, PE 80, SDR 17,6",
+          "position_number": "2.3.180"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "101600517",
+            "product_name": "PE 100 SDR 17 Rohr",
+            "match_score": "PARTIAL",
+            "dimension_match": "de=160 exact match, but PE 100 instead of PE 80, SDR 17 instead of SDR 17.6",
+            "source_page": 72,
+            "confidence": 0.65
+          },
+          {
+            "sku": "680002",
+            "product_name": "Muffe ohne Anschlag AM, SDR 17",
+            "match_score": "PARTIAL",
+            "dimension_match": "d=160 exact match for AM-Muffe, but PE 100 SDR 17 instead of PE 80 SDR 17.6",
+            "source_page": 83,
+            "confidence": 0.65
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "PE-HD DA 160 mm, Passstück einschl. AM-Muffe",
+          "product_description": "PE-HD DA 160 mm, Passstück einschl. AM-Muffe als Zulage liefern und verlegen",
+          "position_number": "2.3.190"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "NOT_FOUND",
+            "product_name": "No specific PE-HD adapter pieces (Passstück) found",
+            "match_score": "POOR",
+            "dimension_match": "Catalogue contains transition pieces (Übergangsstück) but no standalone adapter pieces (Passstück) for PE-HD DA 160",
+            "source_page": null,
+            "confidence": 0.3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "products": [
+      {
+        "rfp_product": {
+          "product_name": "Abwasserkanal DIN EN 1610 aus PE-HD Rohren",
+          "product_description": "Abwasserkanal aus PE-HD (Polyethylen hoher Dichte) Rohren nach DIN EN 1610, Außendurchmesser 160 mm, Reihe 4, SDR 17,6. Lieferung und Verlegung nach Herstellervorgaben.",
+          "position_number": "2.3.200"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "101600517",
+            "product_name": "PE 100 Rohr, SDR 17, DA 160 mm",
+            "match_score": "EXCELLENT",
+            "dimension_match": "DA=160 mm exact match, SDR 17 (equivalent to 17.6)",
+            "source_page": 72,
+            "confidence": 0.95
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "PE-HD DA 160 PE100 Abwasserbogen -ABS",
+          "product_description": "PE-HD Abwasserbogen aus PE100 Material, Außendurchmesser 160 mm (entspricht DN 150 mm), in den Winkeln 30° und 45°, nach DIN 8074/DIN 8075, SDR 17,6. Ohne Elektroschweißmuffen, ausgelegt für Elektroschweißung. Lieferung frei Baustelle, Einschweißung und Verlegung nach Herstellervorgaben.",
+          "position_number": "2.3.210"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "681104",
+            "product_name": "ABMS Abwasserbogen 30° (Muffe/Rohrstutzen), PE 100, d 160",
+            "match_score": "GOOD",
+            "dimension_match": "d=160 mm exact match, 30° angle, s=9.5 mm (SDR ~17)",
+            "source_page": 91,
+            "confidence": 0.85
+          },
+          {
+            "sku": "681105",
+            "product_name": "ABMS Abwasserbogen 45° (Muffe/Rohrstutzen), PE 100, d 160",
+            "match_score": "GOOD",
+            "dimension_match": "d=160 mm exact match, 45° angle, s=9.5 mm (SDR ~17)",
+            "source_page": 91,
+            "confidence": 0.85
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Übergangsstück UKG DA160/150",
+          "product_description": "Übergangsstück aus PE-HD zur Verbindung von PE-HD Rohren DA 160 mm (PE 80, SDR 17,6) mit PP/PVC Rohren DA 160 mm. Länge ca. 30 cm. Mit einseitig angeformter Steckmuffe KGEM, integrierter SBR-Lippendichtung, großer Einstecktiefe und integriertem Zentrierring aus POM. Hersteller: Friatec oder gleichwertiger Art. Glatte innere Übergänge ohne Kanten (141,8 mm auf 150,2 mm Innendurchmesser).",
+          "position_number": "2.3.220"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "682617",
+            "product_name": "UKG Übergangsstück PE-PVC/PP, d 160, DN 150",
+            "match_score": "EXCELLENT",
+            "dimension_match": "d=160 mm, DN=150 exact match, L=194 mm (~19 cm)",
+            "source_page": 92,
+            "confidence": 0.9
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Sattelstück DN 150 an FBS-Betonrohre DN 300 SB",
+          "product_description": "Sattelstück DN 150 mit 90° Winkel und angeformter Steckmuffe zum Anschluss von Stz/KG/PVC-Rohren DN 150 an FBS-Betonrohre DN 300 SB nach DIN 4032/35. Einschließlich aller Materialien. Fachgerechter Anschluss mittels Kernbohrgerät (Bohrung 200 mm) am Hauptkanal. Verarbeitung nach Herstellervorgaben.",
+          "position_number": "2.3.230"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "682651",
+            "product_name": "ASA MULTI Anschluss-Stutzen für Betonrohre DN 250/300, d 160",
+            "match_score": "GOOD",
+            "dimension_match": "Suitable for concrete pipes DN 250/300 (covers DN 300 requirement), connection stub d=160 for DN 150 pipes",
+            "source_page": 90,
+            "confidence": 0.75
+          }
+        ]
+      }
+    ]
+  }
+]

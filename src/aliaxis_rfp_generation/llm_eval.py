@@ -122,7 +122,6 @@ def evaluate_agent_output(
 
     def guardrail(agent_output: LiteAgentOutput) -> Tuple[bool, str]:
         """Guardrail function that evaluates agent output"""
-        print("Messages: ", agent_output.messages)
 
         # Create OpenAI client
         client = create_openai_client()
@@ -138,16 +137,14 @@ def evaluate_agent_output(
         # Use OpenAI structured output for guaranteed JSON response
         evaluation: EvaluationScore = call_openai_structured_output(
             client=client,
-            model="gpt-4.1-mini",
+            model="gpt-4.1",
             system_prompt="You are an expert evaluator. Always respond with valid JSON matching the schema.",
             user_prompt=user_prompt,
             output_schema=EvaluationScore,
             temperature=0.3,
         )
 
-        print("EVALUATION RESULT: ", evaluation)
         print(f"Score: {evaluation.score}")
-        print(f"Reason: {evaluation.reason}")
         print(f"Feedback: {evaluation.feedback}")
 
         # Return (True, feedback) if passed, (False, feedback) if failed
