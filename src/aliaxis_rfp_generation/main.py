@@ -22,6 +22,7 @@ from aliaxis_rfp_generation.types import RFPExtractionResult
 # from aliaxis_rfp_generation.crews.extraction_agent.extraction_agent import (
 #     ExtractionAgent,
 # )
+from aliaxis_rfp_generation.utils.excel_export import flatten_to_excel
 from aliaxis_rfp_generation.utils.unstructured_chunking import ChunkPdf
 
 
@@ -95,70 +96,6 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
 
         return chunks
 
-    # @listen(extract_pdf_data)
-    # def test_evaluate_agent_output(self, chunks):
-    #     """Test extraction with only chunk 6"""
-    #     # Check if we have at least 7 chunks (index 6)
-    #     if len(chunks) <= 6:
-    #         print(
-    #             f"Warning: Only {len(chunks)} chunks available. Using last chunk instead."
-    #         )
-    #         chunk_index = len(chunks) - 1
-    #     else:
-    #         chunk_index = 6
-
-    #     # Get chunk 6 (or last available chunk)
-    #     chunk_data = chunks[chunk_index]
-    #     print(f"Testing with chunk {chunk_index}")
-    #     print(f"Chunk text preview: {chunk_data['chunk_text'][:500]}...")
-
-    #     # Generate extraction plan for this chunk
-    #     language = "German"  # Assuming German based on the PDF
-    #     print("Generating extraction plan...")
-    #     plan = self.llm_planning.call(
-    #         PLAN_GENERATION_PROMPT.format(
-    #             language=language,
-    #             chunk_data=json.dumps(chunk_data, ensure_ascii=False, indent=2),
-    #         )
-    #     )
-
-    #     # Save plan for inspection
-    #     os.makedirs("tmp", exist_ok=True)
-    #     with open("tmp/extraction_plan_chunk_6.md", "w", encoding="utf-8") as f:
-    #         f.write(plan)
-    #     print("Extraction plan saved to tmp/extraction_plan_chunk_6.md")
-
-    #     # Create extraction agent with guardrail
-    #     agent = Agent(
-    #         role="Product Requirements Analyst",
-    #         goal="Identify and match RFP product requirements with catalogue items",
-    #         backstory="Expert in analyzing technical specifications and matching products based on compliance requirements.",
-    #         verbose=True,
-    #         tools=[self.qdrant_tool],
-    #         guardrail=evaluate_agent_output(
-    #             chunk_text=json.dumps(chunk_data, ensure_ascii=False),
-    #             extraction_plan=plan,
-    #             threshold=0.7,
-    #         ),
-    #         guardrail_max_retries=4,
-    #         llm=self.llm_extraction,
-    #     )
-
-    #     # Format the extraction task
-    #     task = EXTRACTION_TASK_PROMPT.format(
-    #         plan=plan, chunk_data=json.dumps(chunk_data, ensure_ascii=False, indent=2)
-    #     )
-
-    #     print("Executing extraction...")
-    #     result = agent.kickoff(task, response_format=RFPExtractionResult)
-
-    #     print("=" * 80)
-    #     print("EXTRACTION RESULT:")
-    #     print("=" * 80)
-    #     print(result.pydantic)
-
-    # return result.pydantic
-
     @listen(extract_pdf_data)
     async def analyze_chunks(self, chunks):
         """Analyze each chunk to extract product requirements asynchronously with max 3 concurrent agents"""
@@ -228,7 +165,15 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
 
         return self.state.model_dump()
 
-    # @listen(analyze_chunks)
+    @listen(analyze_chunks)
+    def flatten_extraction_results(self):
+        """Flatten the extraction results into an excel sheet"""
+        return flatten_to_excel(
+            json_file_path="tmp/full_extraction_results.json",
+            excel_file_path="tmp/extraction_results.xlsx",
+        )
+
+    # @listen(flatten_extraction_results)
     # def cleanup(self):
     #     """Cleanup temporary files"""
     #     if os.path.exists("tmp"):
@@ -247,3 +192,67 @@ def plot():
 
 if __name__ == "__main__":
     kickoff()
+
+    # @listen(extract_pdf_data)
+    # def test_evaluate_agent_output(self, chunks):
+    #     """Test extraction with only chunk 6"""
+    #     # Check if we have at least 7 chunks (index 6)
+    #     if len(chunks) <= 6:
+    #         print(
+    #             f"Warning: Only {len(chunks)} chunks available. Using last chunk instead."
+    #         )
+    #         chunk_index = len(chunks) - 1
+    #     else:
+    #         chunk_index = 6
+
+    #     # Get chunk 6 (or last available chunk)
+    #     chunk_data = chunks[chunk_index]
+    #     print(f"Testing with chunk {chunk_index}")
+    #     print(f"Chunk text preview: {chunk_data['chunk_text'][:500]}...")
+
+    #     # Generate extraction plan for this chunk
+    #     language = "German"  # Assuming German based on the PDF
+    #     print("Generating extraction plan...")
+    #     plan = self.llm_planning.call(
+    #         PLAN_GENERATION_PROMPT.format(
+    #             language=language,
+    #             chunk_data=json.dumps(chunk_data, ensure_ascii=False, indent=2),
+    #         )
+    #     )
+
+    #     # Save plan for inspection
+    #     os.makedirs("tmp", exist_ok=True)
+    #     with open("tmp/extraction_plan_chunk_6.md", "w", encoding="utf-8") as f:
+    #         f.write(plan)
+    #     print("Extraction plan saved to tmp/extraction_plan_chunk_6.md")
+
+    #     # Create extraction agent with guardrail
+    #     agent = Agent(
+    #         role="Product Requirements Analyst",
+    #         goal="Identify and match RFP product requirements with catalogue items",
+    #         backstory="Expert in analyzing technical specifications and matching products based on compliance requirements.",
+    #         verbose=True,
+    #         tools=[self.qdrant_tool],
+    #         guardrail=evaluate_agent_output(
+    #             chunk_text=json.dumps(chunk_data, ensure_ascii=False),
+    #             extraction_plan=plan,
+    #             threshold=0.7,
+    #         ),
+    #         guardrail_max_retries=4,
+    #         llm=self.llm_extraction,
+    #     )
+
+    #     # Format the extraction task
+    #     task = EXTRACTION_TASK_PROMPT.format(
+    #         plan=plan, chunk_data=json.dumps(chunk_data, ensure_ascii=False, indent=2)
+    #     )
+
+    #     print("Executing extraction...")
+    #     result = agent.kickoff(task, response_format=RFPExtractionResult)
+
+    #     print("=" * 80)
+    #     print("EXTRACTION RESULT:")
+    #     print("=" * 80)
+    #     print(result.pydantic)
+
+    # return result.pydantic
