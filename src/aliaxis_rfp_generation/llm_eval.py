@@ -47,6 +47,13 @@ For EACH product identified in the chunk:
 2. **Compare to plan**: Did the agent try the queries suggested in the extraction plan?
 3. **Assess strategy quality**: Were searches intelligent (specific terms, dimensions, materials)?
 4. **Determine if justified**: If no match, was the search effort sufficient to conclude the product isn't in catalogue?
+5. **Check dimension interpretation (CRITICAL for valves)**:
+   - For valves (Kugelhahn): Did the agent correctly distinguish d from DN?
+   - If RFP says "DN 40 / da 50", agent should search for d=50, NOT d=40
+   - Searching d=40 when RFP says "DN 40 / da 50" is a DIMENSION_ERROR
+6. **Check material-to-catalogue mapping**:
+   - PVC-U → FIP products
+   - PE-HD/PE 100 → FRIALEN products
 </evaluation_task>
 
 <search_strategy_ratings>
@@ -56,13 +63,16 @@ Rate each product's SEARCH STRATEGY (not match outcome):
 - 3+ distinct search attempts
 - Tried queries from extraction plan
 - Used German technical terms (Muffe, Schweißfittings, Rohre)
-- Included dimensions (d280, DN 160, DA 200)
+- Included correct dimensions (d=outer diameter for valves, not DN!)
+- For valves: Correctly searched for d value and verified DN
+- Used appropriate catalogue (FIP for PVC-U, FRIALEN for PE)
 - Explored material/SDR variations
 → PASS even if no match found
 
 **ADEQUATE**:
 - 2-3 search attempts
 - Reasonable query formulation
+- Correct dimension interpretation
 - Some variation in approach
 → PASS
 
@@ -77,6 +87,12 @@ Rate each product's SEARCH STRATEGY (not match outcome):
 - Completely ignored extraction plan suggestions
 - Gave up immediately
 → FAIL - needs retry
+
+**DIMENSION_ERROR** (automatic FAIL for valves):
+- Confused d with DN (e.g., searched d=40 when RFP said "DN 40 / da 50" - should search d=50!)
+- This is a critical domain knowledge error
+- Agent must understand that d (outer diameter) ≠ DN (nominal diameter)
+→ FAIL - needs retry with correct dimension interpretation
 </search_strategy_ratings>
 
 <actionable_feedback_requirements>

@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from aliaxis_rfp_generation.llm_eval import evaluate_agent_output
 from aliaxis_rfp_generation.prompt_templates import (
+    DOMAIN_CONTEXT,
     EXTRACTION_TASK_PROMPT,
     PLAN_GENERATION_PROMPT,
 )
@@ -48,12 +49,16 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
                 return None
 
     async def generate_plan(self, chunk_data, language, idx):
-        """Generate extraction plan for a single chunk"""
+        """Generate extraction plan for a single chunk with domain context"""
         loop = asyncio.get_event_loop()
         plan = await loop.run_in_executor(
             None,
             lambda: self.llm.call(
-                PLAN_GENERATION_PROMPT.format(language=language, chunk_data=chunk_data)
+                PLAN_GENERATION_PROMPT.format(
+                    language=language,
+                    chunk_data=chunk_data,
+                    domain_context=DOMAIN_CONTEXT,
+                )
             ),
         )
         print(f"Plan generated for chunk {idx}")
@@ -66,47 +71,47 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
         max_tokens=60000,
     )
 
-    # @start()
-    # def get_chunks(self):
-    #     """Get chunks from the PDF using Unstructured API workflow.
-
-    #     This method:
-    #     1. Downloads the PDF from S3 to tmp/
-    #     2. Processes it through the Unstructured API workflow
-    #        (partition → table enrichment → chunking)
-    #     3. Saves chunks to tmp/chunks/
-    #     4. Returns the list of chunks for the next flow step
-    #     """
-    #     # Ensure tmp directory exists
-    #     os.makedirs("tmp", exist_ok=True)
-
-    #     # 1. Download PDF from S3
-    #     print(f"Downloading PDF from: {self.state.rfp_path_s3_uri}")
-    #     local_pdf_path = download_s3_file(self.state.rfp_path_s3_uri, local_dir="tmp")
-    #     print(f"Downloaded PDF to: {local_pdf_path}")
-
-    #     # 2. Process PDF through Unstructured API workflow
-    #     print("Processing PDF through Unstructured API...")
-    #     chunks = process_pdf_to_chunks(pdf_path=local_pdf_path, output_dir="tmp/chunks")
-
-    #     print(f"Successfully processed {len(chunks)} chunks")
-    #     print("Chunks saved to: tmp/chunks/")
-
-    #     return chunks
-
-    # testing with only few chunks from tmp folder
     @start()
     def get_chunks(self):
-        """Load existing chunks from tmp/chunks/ directory for testing."""
-        chunks_dir = "tmp/chunks"
-        chunk_files = [f for f in os.listdir(chunks_dir) if f.endswith(".json")]
-        chunks = []
-        for chunk_file in chunk_files:
-            with open(os.path.join(chunks_dir, chunk_file), "r", encoding="utf-8") as f:
-                chunks.append(json.load(f))
-        chunks.sort(key=lambda x: x.get("chunk_index", 0))
-        print(f"Loaded {len(chunks)} chunks from {chunks_dir}")
+        """Get chunks from the PDF using Unstructured API workflow.
+
+        This method:
+        1. Downloads the PDF from S3 to tmp/
+        2. Processes it through the Unstructured API workflow
+           (partition → table enrichment → chunking)
+        3. Saves chunks to tmp/chunks/
+        4. Returns the list of chunks for the next flow step
+        """
+        # Ensure tmp directory exists
+        os.makedirs("tmp", exist_ok=True)
+
+        # 1. Download PDF from S3
+        print(f"Downloading PDF from: {self.state.rfp_path_s3_uri}")
+        local_pdf_path = download_s3_file(self.state.rfp_path_s3_uri, local_dir="tmp")
+        print(f"Downloaded PDF to: {local_pdf_path}")
+
+        # 2. Process PDF through Unstructured API workflow
+        print("Processing PDF through Unstructured API...")
+        chunks = process_pdf_to_chunks(pdf_path=local_pdf_path, output_dir="tmp/chunks")
+
+        print(f"Successfully processed {len(chunks)} chunks")
+        print("Chunks saved to: tmp/chunks/")
+
         return chunks
+
+    # # testing with only few chunks from tmp folder
+    # @start()
+    # def get_chunks(self):
+    #     """Load existing chunks from tmp/chunks/ directory for testing."""
+    #     chunks_dir = "tmp/chunks"
+    #     chunk_files = [f for f in os.listdir(chunks_dir) if f.endswith(".json")]
+    #     chunks = []
+    #     for chunk_file in chunk_files:
+    #         with open(os.path.join(chunks_dir, chunk_file), "r", encoding="utf-8") as f:
+    #             chunks.append(json.load(f))
+    #     chunks.sort(key=lambda x: x.get("chunk_index", 0))
+    #     print(f"Loaded {len(chunks)} chunks from {chunks_dir}")
+    #     return chunks
 
     @listen(get_chunks)
     async def analyze_chunks(self, chunks):
@@ -138,7 +143,11 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
                 guardrail_max_retries=4,
                 llm=self.llm,
             )
-            task = EXTRACTION_TASK_PROMPT.format(plan=plan, chunk_data=chunk_data)
+            task = EXTRACTION_TASK_PROMPT.format(
+                plan=plan,
+                chunk_data=chunk_data,
+                domain_context=DOMAIN_CONTEXT,
+            )
             tasks.append(
                 self.run_agent_with_semaphore(
                     agent, task, RFPExtractionResult, semaphore
