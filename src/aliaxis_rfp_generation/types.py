@@ -70,3 +70,62 @@ class EvaluationScore(BaseModel):
     )
     reason: str = Field(description="Reason for the score")
     feedback: str = Field(description="Feedback for iterative improvement")
+
+
+class ProductSearchEvaluation(BaseModel):
+    """Evaluation of search STRATEGY quality for a single product"""
+
+    product_name: str = Field(description="Product name from RFP")
+    position_number: Optional[str] = Field(default=None)
+
+    # Search strategy evaluation (NOT match outcome)
+    search_strategy_quality: Literal["THOROUGH", "ADEQUATE", "INSUFFICIENT", "LAZY"] = (
+        Field(description="Quality of the search effort, not the match outcome")
+    )
+    search_attempts_observed: int = Field(
+        default=0, description="Number of distinct search attempts"
+    )
+
+    # Outcome (separate from strategy quality)
+    match_found: bool = Field(
+        default=False, description="Was a catalogue match found?"
+    )
+    match_justified: bool = Field(
+        default=True,
+        description="If no match, was the search effort sufficient to conclude product isn't in catalogue?",
+    )
+
+    # Actionable feedback (only if strategy was INSUFFICIENT or LAZY)
+    issues: List[str] = Field(
+        default=[], description="What was wrong with the search strategy"
+    )
+    untried_plan_queries: List[str] = Field(
+        default=[], description="Queries from extraction plan that weren't attempted"
+    )
+    suggested_new_queries: List[str] = Field(
+        default=[], description="New query suggestions from evaluator"
+    )
+    reasoning: str = Field(default="", description="Explanation of the evaluation")
+
+
+class EnhancedEvaluationScore(BaseModel):
+    """Evaluation focused on search strategy quality"""
+
+    overall_score: float = Field(ge=0.0, le=1.0)
+    passed: bool = Field(description="True if search strategy was adequate overall")
+
+    # Per-product breakdown
+    product_evaluations: List[ProductSearchEvaluation] = Field(default=[])
+
+    # Only products where search strategy needs improvement
+    products_with_insufficient_search: List[str] = Field(
+        default=[], description="Products where search effort was inadequate"
+    )
+
+    # Actionable guidance for retry
+    priority_actions: List[str] = Field(
+        default=[], description="Specific actions to take on retry, in priority order"
+    )
+    summary_feedback: str = Field(
+        default="", description="Concise actionable summary"
+    )

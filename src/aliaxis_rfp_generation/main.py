@@ -6,10 +6,6 @@ import shutil
 
 from crewai import LLM, Agent
 from crewai.flow import Flow, listen, start
-
-# from crewai.rag.qdrant.config import QdrantConfig
-from crewai_tools import QdrantVectorSearchTool
-from crewai_tools.tools.qdrant_vector_search_tool.qdrant_search_tool import QdrantConfig
 from pydantic import BaseModel, Field
 
 from aliaxis_rfp_generation.llm_eval import evaluate_agent_output
@@ -17,21 +13,19 @@ from aliaxis_rfp_generation.prompt_templates import (
     EXTRACTION_TASK_PROMPT,
     PLAN_GENERATION_PROMPT,
 )
+from aliaxis_rfp_generation.tools.pinecone_search_tool import PineconeSearchTool
 from aliaxis_rfp_generation.types import RFPExtractionResult
-
-# from aliaxis_rfp_generation.crews.extraction_agent.extraction_agent import (
-#     ExtractionAgent,
-# )
 from aliaxis_rfp_generation.utils.excel_export import flatten_to_excel
 from aliaxis_rfp_generation.utils.s3 import (
+    download_s3_file,
     generate_processed_s3_uri,
     upload_s3_file,
 )
-from aliaxis_rfp_generation.utils.unstructured_chunking import ChunkPdf
+from aliaxis_rfp_generation.utils.unstructured_partition import process_pdf_to_chunks
 
 
 class RfpGenerationState(BaseModel):
-    rfp_path_s3_uri: str = "s3://crewai-fde/nicola/customer_aliaxis_rfp_automation/Germany/Willich, Industriestraße und Stichwege/LV-Baustoffe.pdf"
+    rfp_path_s3_uri: str = "s3://crewai-fde/nicola/customer_aliaxis_rfp_automation/Germany/industry-rfp/FB Kreuztal/EBERO, Rohre, Fittings usw..pdf"
     extraction_plan: str = ""
     extraction_results: str = ""
     full_extraction_results: list[RFPExtractionResult] = Field(
@@ -41,13 +35,7 @@ class RfpGenerationState(BaseModel):
 
 
 class RFPGenerationFlow(Flow[RfpGenerationState]):
-    qdrant_tool = QdrantVectorSearchTool(
-        qdrant_config=QdrantConfig(
-            qdrant_url=os.getenv("QDRANT_URL"),
-            qdrant_api_key=os.getenv("QDRANT_KEY"),
-            collection_name=os.getenv("QDRANT_COLLECTION_NAME"),
-        ),
-    )
+    pinecone_tool = PineconeSearchTool()
 
     async def run_agent_with_semaphore(self, agent, task, response_format, semaphore):
         async with semaphore:
@@ -64,43 +52,63 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
         loop = asyncio.get_event_loop()
         plan = await loop.run_in_executor(
             None,
-            lambda: self.llm_planning.call(
+            lambda: self.llm.call(
                 PLAN_GENERATION_PROMPT.format(language=language, chunk_data=chunk_data)
             ),
         )
         print(f"Plan generated for chunk {idx}")
         return (chunk_data, plan)
 
-    # Initialize LLMs
-    llm_planning = LLM(
-        model="anthropic/claude-haiku-4-5",
-        api_key=os.getenv("ANTHROPIC_API_KEY"),
-        temperature=0.3,
-        max_tokens=60000,
-    )
-    llm_extraction = LLM(
+    llm = LLM(
         model="anthropic/claude-sonnet-4-5",
         api_key=os.getenv("ANTHROPIC_API_KEY"),
         temperature=0.3,
         max_tokens=60000,
     )
 
+    # @start()
+    # def get_chunks(self):
+    #     """Get chunks from the PDF using Unstructured API workflow.
+
+    #     This method:
+    #     1. Downloads the PDF from S3 to tmp/
+    #     2. Processes it through the Unstructured API workflow
+    #        (partition → table enrichment → chunking)
+    #     3. Saves chunks to tmp/chunks/
+    #     4. Returns the list of chunks for the next flow step
+    #     """
+    #     # Ensure tmp directory exists
+    #     os.makedirs("tmp", exist_ok=True)
+
+    #     # 1. Download PDF from S3
+    #     print(f"Downloading PDF from: {self.state.rfp_path_s3_uri}")
+    #     local_pdf_path = download_s3_file(self.state.rfp_path_s3_uri, local_dir="tmp")
+    #     print(f"Downloaded PDF to: {local_pdf_path}")
+
+    #     # 2. Process PDF through Unstructured API workflow
+    #     print("Processing PDF through Unstructured API...")
+    #     chunks = process_pdf_to_chunks(pdf_path=local_pdf_path, output_dir="tmp/chunks")
+
+    #     print(f"Successfully processed {len(chunks)} chunks")
+    #     print("Chunks saved to: tmp/chunks/")
+
+    #     return chunks
+
+    # testing with only few chunks from tmp folder
     @start()
-    def extract_pdf_data(self):
-        """Extract pdf downloading from s3 and chunking it into chunks"""
-
-        # Initialize the chunk processor
-        chunk_processor = ChunkPdf()
-
-        # Process the PDF and get chunks with full metadata
-        chunks = chunk_processor.chunk_pdf(self.state.rfp_path_s3_uri)
-
-        print(f"Successfully processed {len(chunks)} chunks")
-        print(f"Chunks saved to: {chunk_processor.output_dir}")
-
+    def get_chunks(self):
+        """Load existing chunks from tmp/chunks/ directory for testing."""
+        chunks_dir = "tmp/chunks"
+        chunk_files = [f for f in os.listdir(chunks_dir) if f.endswith(".json")]
+        chunks = []
+        for chunk_file in chunk_files:
+            with open(os.path.join(chunks_dir, chunk_file), "r", encoding="utf-8") as f:
+                chunks.append(json.load(f))
+        chunks.sort(key=lambda x: x.get("chunk_index", 0))
+        print(f"Loaded {len(chunks)} chunks from {chunks_dir}")
         return chunks
 
-    @listen(extract_pdf_data)
+    @listen(get_chunks)
     async def analyze_chunks(self, chunks):
         """Analyze each chunk to extract product requirements asynchronously with max 3 concurrent agents"""
         language = "German"
@@ -121,14 +129,14 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
                 goal="Identify and match RFP product requirements with catalogue items",
                 backstory="Expert in analyzing technical specifications and matching products based on compliance requirements.",
                 verbose=True,
-                tools=[self.qdrant_tool],
+                tools=[self.pinecone_tool],
                 guardrail=evaluate_agent_output(
                     chunk_text=chunk_data,
                     extraction_plan=plan,
                     threshold=0.7,
                 ),
                 guardrail_max_retries=4,
-                llm=self.llm_extraction,
+                llm=self.llm,
             )
             task = EXTRACTION_TASK_PROMPT.format(plan=plan, chunk_data=chunk_data)
             tasks.append(
@@ -199,11 +207,11 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
             "status": "success",
         }
 
-    @listen(push_to_s3)
-    def cleanup(self):
-        """Cleanup temporary files"""
-        if os.path.exists("tmp"):
-            shutil.rmtree("tmp")
+    # @listen(push_to_s3)
+    # def cleanup(self):
+    #     """Cleanup temporary files"""
+    #     if os.path.exists("tmp"):
+    #         shutil.rmtree("tmp")
 
 
 def kickoff():

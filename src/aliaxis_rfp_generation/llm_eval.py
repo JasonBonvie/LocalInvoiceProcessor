@@ -6,101 +6,127 @@ from aliaxis_rfp_generation.clients.openai_client import (
     call_openai_structured_output,
     create_openai_client,
 )
-from aliaxis_rfp_generation.types import EvaluationScore
+from aliaxis_rfp_generation.types import EnhancedEvaluationScore, EvaluationScore
 
-EVALUATOR_PROMPT = """You are an expert evaluator specializing in product extraction and matching quality assessment.
+EVALUATOR_PROMPT = """You are an expert evaluator assessing search STRATEGY quality for Aliaxis RFP product extraction.
 
-Your task is to evaluate how well an agent performed product extraction and matching from a text chunk against the Aliaxis product catalogue.
+<critical_principle>
+Your job is to evaluate whether the agent's SEARCH EFFORT was thorough - NOT to penalize for products that aren't in the catalogue.
 
-<context>
-You're evaluating an extraction system that:
-1. Identifies product mentions in text chunks
-2. Searches for matching SKUs in the Aliaxis product catalogue
-3. Maps requested products to internal catalogue items
-This evaluation is critical for ensuring accurate product matching in RFP (Request for Proposal) processing.
-</context>
+A product with NO MATCH is perfectly acceptable IF the agent:
+- Tried multiple search variations
+- Used appropriate German technical terminology
+- Explored different keyword combinations
+- Made a genuine effort to find the product
+
+A product with NO MATCH is FAILING if the agent:
+- Made only 1-2 generic searches
+- Didn't try the queries suggested in the extraction plan
+- Used English terms instead of German
+- Gave up too quickly
+</critical_principle>
 
 <inputs>
-**Original Chunk Text:**
+**Original Chunk:**
 {chunk_text}
 
-**Extraction Plan (agent's instructions):**
+**Extraction Plan (includes suggested queries):**
 {extraction_plan}
 
-**Agent's Output:**
+**Agent Output:**
 {agent_output}
 
-**Agent's Processing Messages:**
+**Agent Messages (search history):**
 {messages}
 </inputs>
 
-<evaluation_criteria>
-Evaluate the agent's performance across these key dimensions:
+<evaluation_task>
+For EACH product identified in the chunk:
 
-1. **Product Identification Completeness (30% weight)**
-   - Did the agent identify ALL product mentions in the chunk?
-   - Were product specifications, quantities, and requirements captured?
-   - Were both explicit products (with names/specs) and implicit references identified?
+1. **Count search attempts**: How many distinct searches were made for this product?
+2. **Compare to plan**: Did the agent try the queries suggested in the extraction plan?
+3. **Assess strategy quality**: Were searches intelligent (specific terms, dimensions, materials)?
+4. **Determine if justified**: If no match, was the search effort sufficient to conclude the product isn't in catalogue?
+</evaluation_task>
 
-2. **Search Effort Quality (40% weight)**
-   - Did the agent demonstrate sufficient search attempts for each identified product?
-   - Were search queries well-formulated (using appropriate keywords, variations, specifications)?
-   - Did the agent try multiple search strategies when initial attempts failed?
-   - Were semantic variations and technical synonyms explored?
+<search_strategy_ratings>
+Rate each product's SEARCH STRATEGY (not match outcome):
 
-3. **Match Accuracy (20% weight)**
-   - For products that were matched, are the matches appropriate and accurate?
-   - Do the matched SKUs align with the specifications mentioned in the chunk?
-   - Were partial matches properly identified and explained?
+**THOROUGH** (search_strategy_quality):
+- 3+ distinct search attempts
+- Tried queries from extraction plan
+- Used German technical terms (Muffe, Schweißfittings, Rohre)
+- Included dimensions (d280, DN 160, DA 200)
+- Explored material/SDR variations
+→ PASS even if no match found
 
-4. **Persistence and Thoroughness (10% weight)**
-   - When no immediate match was found, did the agent try alternative approaches?
-   - Did the agent explore related products or categories?
-   - Was there evidence of iterative refinement in search strategies?
-</evaluation_criteria>
+**ADEQUATE**:
+- 2-3 search attempts
+- Reasonable query formulation
+- Some variation in approach
+→ PASS
 
-<scoring_guidelines>
-Score the agent's performance on a 0-1 scale:
+**INSUFFICIENT**:
+- Only 1-2 searches
+- Missed obvious query variations from plan
+- Generic terms without specifications
+→ FAIL - needs retry with better queries
 
-- **0.9-1.0**: Exceptional - All products identified, exhaustive search efforts, accurate matches or clear explanations why matches couldn't be found
-- **0.8-0.89**: Good - Most products identified, strong search efforts, mostly accurate matches
-- **0.7-0.79**: Acceptable - Key products identified, reasonable search efforts, some accurate matches
-- **0.6-0.69**: Below Expected - Some products missed, limited search efforts, questionable matches
-- **0.0-0.59**: Poor - Many products missed, insufficient search attempts, inaccurate or missing matches
+**LAZY**:
+- 0-1 search attempts
+- Completely ignored extraction plan suggestions
+- Gave up immediately
+→ FAIL - needs retry
+</search_strategy_ratings>
 
-**Critical failure conditions (automatically score < 0.6):**
-- Agent completely missed obvious product mentions in the chunk
-- No search attempts were made when products were clearly present
-- Agent provided matches without any verification or search evidence
-</scoring_guidelines>
+<actionable_feedback_requirements>
+For products rated INSUFFICIENT or LAZY, provide TWO types of query suggestions:
 
-<analysis_steps>
-Perform your evaluation systematically:
+1. **untried_plan_queries**: Queries from the extraction plan that weren't attempted
+   - Look at the plan's "Search Queries" section
+   - List any Primary/Fallback queries the agent didn't try
 
-1. **Inventory Check**: List all products mentioned in the chunk (explicit and implicit)
-2. **Coverage Assessment**: Check which products the agent identified
-3. **Search Evaluation**: For each identified product, assess the search strategy quality
-4. **Match Verification**: Validate the appropriateness of any matches found
-5. **Effort Assessment**: Evaluate if the agent's search persistence was appropriate
-</analysis_steps>
+2. **suggested_new_queries**: Additional queries the evaluator recommends
+   - German technical terms
+   - Dimension variations (d, DN, DA, d1/d2)
+   - Material + SDR combinations
 
-<output_requirements>
-Provide your evaluation in the following format:
+Example for a product evaluation:
+- product_name: "Schweißmuffe DN 280"
+- search_strategy_quality: "INSUFFICIENT"
+- issues: ["Only 1 search attempt", "Didn't include dimension"]
+- untried_plan_queries: ["Schweißmuffe d280 PE 100", "Muffe SDR 11 280"]
+- suggested_new_queries: ["PE-HD Muffe DN 280", "Elektroschweißmuffe 280"]
+- reasoning: "Plan suggested 3 queries but agent only tried 1 generic search"
+</actionable_feedback_requirements>
 
-**Score**: A decimal between 0.0 and 1.0 based on the criteria above
+<pass_fail_criteria>
+**PASS** the overall evaluation if:
+- All products have THOROUGH or ADEQUATE search strategies
+- OR: Products with INSUFFICIENT strategy are less than 30% of total
 
-**Reason**: A concise explanation (2-3 sentences) summarizing the key factors that influenced your score. Focus on:
-- What the agent did well
-- What was missed or could be improved
-- Whether the search effort was sufficient
+**FAIL** the overall evaluation if:
+- Any product has LAZY search strategy
+- OR: More than 30% of products have INSUFFICIENT strategy
+- Provide specific retry guidance for each failing product
+</pass_fail_criteria>
 
-**Feedback**: Specific, actionable guidance for improvement (2-4 sentences). Include:
-- Concrete steps the agent should take differently next time
-- Specific search strategies or keywords that should be tried
-- Examples of what "good" would look like for this chunk
+<output_format>
+Return structured JSON with:
+- overall_score: 0.0-1.0 (average of per-product strategy scores: THOROUGH=1.0, ADEQUATE=0.8, INSUFFICIENT=0.5, LAZY=0.2)
+- passed: boolean based on criteria above
+- product_evaluations: array with full breakdown per product including:
+  - product_name, position_number
+  - search_strategy_quality, search_attempts_observed
+  - match_found, match_justified
+  - issues, untried_plan_queries, suggested_new_queries, reasoning
+- products_with_insufficient_search: list of product names with INSUFFICIENT or LAZY strategy
+- priority_actions: ordered list of specific actions for retry (max 5)
+- summary_feedback: 2-3 sentence actionable summary naming specific products and queries
 
-Remember: The goal is to ensure that when products are present in a chunk, the agent makes a genuine, thorough effort to find matching SKUs from the Aliaxis catalogue. Even if matches aren't found, the search effort should be comprehensive and well-documented.
-</output_requirements>"""
+The summary_feedback should be directly actionable:
+"Search strategy was insufficient for 'Schweißmuffe DN 280' - only 1 generic search was attempted. Retry using: 'Schweißmuffe d280 PE 100', 'Muffe SDR 11 280mm'. The 'PE-Rohr' search was thorough despite no match."
+</output_format>"""
 
 
 def evaluate_agent_output(
@@ -110,6 +136,9 @@ def evaluate_agent_output(
 ):
     """
     Factory function that returns a guardrail function for agent output evaluation.
+
+    Evaluates search STRATEGY quality, not just match outcomes.
+    A thorough search with no match passes; a lazy search fails.
 
     Args:
         chunk_text: The original chunk text provided as input
@@ -135,22 +164,62 @@ def evaluate_agent_output(
         )
 
         # Use OpenAI structured output for guaranteed JSON response
-        evaluation: EvaluationScore = call_openai_structured_output(
+        evaluation: EnhancedEvaluationScore = call_openai_structured_output(
             client=client,
             model="gpt-4.1",
-            system_prompt="You are an expert evaluator. Always respond with valid JSON matching the schema.",
+            system_prompt="You are an expert evaluator assessing search strategy quality. Always respond with valid JSON matching the schema.",
             user_prompt=user_prompt,
-            output_schema=EvaluationScore,
+            output_schema=EnhancedEvaluationScore,
             temperature=0.3,
         )
 
-        print(f"Score: {evaluation.score}")
-        print(f"Feedback: {evaluation.feedback}")
+        print(f"Score: {evaluation.overall_score:.2f}")
+        print(f"Passed: {evaluation.passed}")
 
-        # Return (True, feedback) if passed, (False, feedback) if failed
-        if evaluation.score < threshold:
-            return (False, evaluation.feedback)
-        else:
-            return (True, evaluation.feedback)
+        # Build actionable feedback string for the agent
+        if not evaluation.passed:
+            feedback_parts = [
+                f"RETRY NEEDED - Search strategy insufficient (score: {evaluation.overall_score:.2f})",
+                "",
+                "## Products with insufficient search strategy:",
+            ]
+
+            for prod_eval in evaluation.product_evaluations:
+                if prod_eval.search_strategy_quality in ["INSUFFICIENT", "LAZY"]:
+                    feedback_parts.append(f"\n### {prod_eval.product_name}")
+                    if prod_eval.position_number:
+                        feedback_parts.append(f"Position: {prod_eval.position_number}")
+                    feedback_parts.append(
+                        f"Strategy: {prod_eval.search_strategy_quality}"
+                    )
+                    feedback_parts.append(
+                        f"Search attempts: {prod_eval.search_attempts_observed}"
+                    )
+
+                    if prod_eval.issues:
+                        feedback_parts.append(f"Issues: {', '.join(prod_eval.issues)}")
+
+                    if prod_eval.untried_plan_queries:
+                        feedback_parts.append("Untried queries from plan:")
+                        for query in prod_eval.untried_plan_queries:
+                            feedback_parts.append(f'  - "{query}"')
+
+                    if prod_eval.suggested_new_queries:
+                        feedback_parts.append("Additional suggested queries:")
+                        for query in prod_eval.suggested_new_queries:
+                            feedback_parts.append(f'  - "{query}"')
+
+                    if prod_eval.reasoning:
+                        feedback_parts.append(f"Reasoning: {prod_eval.reasoning}")
+
+            if evaluation.priority_actions:
+                feedback_parts.append("\n## Priority Actions:")
+                for i, action in enumerate(evaluation.priority_actions, 1):
+                    feedback_parts.append(f"{i}. {action}")
+
+            return (False, "\n".join(feedback_parts))
+
+        # Passed - return summary
+        return (True, evaluation.summary_feedback)
 
     return guardrail
