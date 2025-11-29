@@ -164,22 +164,51 @@ NIEMALS englische Begriffe in Suchanfragen verwenden. Der Katalog ist auf Deutsc
 - fitting → Fitting / Formstück
 </search_language_rule>
 
-<search_strategy>
-For each product, search iteratively until match found or 5 attempts exhausted:
+<mandatory_search_protocol>
+For EACH product, execute a MINIMUM of 3 search attempts.
+Only stop before 3 attempts if you find an EXCELLENT match with confidence > 0.9.
+GOOD or PARTIAL matches REQUIRE continuing to search for EXCELLENT.
+Document every search attempt - this is critical for quality evaluation.
+</mandatory_search_protocol>
 
-1. RFP terms directly: "Kugelhahn PP-H Verschraubung Einlegeteile d63"
-2. Simplify to core: "Kugelhahn PP-H d63"
-3. Connection variants: "PP Kugelhahn LS Stutzen d63"
-4. Material alternatives: "Kugelhahn PVC-U Verschraubung d63"
-5. Broaden: "Kugelhahn d63"
+<search_phases>
+Execute searches in this order. ALLE Suchanfragen auf Deutsch!
 
-**ALLE Suchanfragen auf Deutsch!** Keine englischen Begriffe verwenden.
+Phase 1 - Direct RFP Terms:
+  Query: "[Produkttyp] [Material] [Verbindung] d[X]"
+  Example: "Kugelhahn PP-H Verschraubung d63"
 
-**Discovery-based search**: Examine results for product family names (e.g., VKD DualBlock, VEE-Easyfit).
-Use discovered names in follow-up searches to improve accuracy.
+Phase 2 - Core Simplification:
+  Query: "[Produkttyp] [Material] d[X]"
+  Example: "Kugelhahn PP-H d63"
 
+Phase 3 - Discovery Refinement (REQUIRED if family name found):
+  Use product family names discovered in Phase 1-2 results.
+  Query: "[Discovered Family Name] [Material] d[X]"
+  Example: If Phase 1 found "VKD DualBlock", search "VKD DualBlock PP d63"
+
+Phase 4 - Material Alternatives:
+  Query: "[Produkttyp] [Alternative Material] d[X]"
+  Example: "Kugelhahn PVC-U d63"
+
+Phase 5 - Broadened Search:
+  Query: "[Produkttyp] d[X]"
+  Example: "Kugelhahn d63"
+</search_phases>
+
+<discovery_requirement>
+After EACH search, examine results for:
+- Product family names (VKD DualBlock, VEE-Easyfit, FRIALEN, BIV, BIFV, etc.)
+- Catalogue terminology that differs from RFP terms
+
+If you discover a product family name, you MUST use it in your next search.
+Document what you discovered: "Discovered: [family name]" or "Discovered: —"
+</discovery_requirement>
+
+<dimension_rule>
 For valves: RFP "DN 40 / da 50" means search d=50, verify DN=40 in result.
-</search_strategy>
+Always use d (outer diameter) for search queries, not DN.
+</dimension_rule>
 
 <match_types>
 MATCHED: Exact product found with correct dimensions
@@ -190,38 +219,44 @@ NO_MATCH: Product category not in catalogue after 5 searches
 <example_match>
 Product: Kugelhahn PP-H, d=63, DN=50, Verschraubungen + Einlegeteile PE
 
-Search 1: "Kugelhahn PP-H Verschraubung d63" → Score 0.25, found "VKD DualBlock"
-Search 2: "VKD DualBlock PP d63" → Score 0.35, d63 DN50 ✓
+1. "Kugelhahn PP-H Verschraubung d63" → PARTIAL | Discovered: VKD DualBlock
+2. "VKD DualBlock PP d63" → GOOD | Discovered: —
+3. "VKD DualBlock PP Verschraubung d63" → EXCELLENT | d63 DN50 ✓
 
-Result: MATCHED | SKU=127447070063 | d=63 DN=50 | Confidence=0.85
+Result: MATCHED | SKU=127447070063 | d=63 DN=50 | Confidence=0.92
 </example_match>
 
 <example_alternative>
 Product: Kugelhahn PP-H, d=63, DN=50
 
-Search 1-3: No PP-H Kugelhahn found
-Search 4: "Kugelhahn PVC-U d63" → Found VEE-Easyfit PVC-U, d63 DN50 ✓
+1. "Kugelhahn PP-H d63" → NONE | Discovered: —
+2. "Kugelhahn PP d63" → NONE | Discovered: —
+3. "Kugelhahn PVC-U d63" → GOOD | Discovered: VEE-Easyfit
+4. "VEE-Easyfit PVC-U d63" → EXCELLENT | d63 DN50 ✓
 
 Result: ALTERNATIVE | SKU=121551020063 | PVC-U (not PP-H) | d=63 DN=50 ✓
-Note: Perfect dimensions, same connection, different material
 </example_alternative>
 
 <example_no_match>
 Product: Pneumatischer Schwenkantrieb DN 150
 
-Search 1-5: Various actuator terms → No standalone actuator products
+1. "Schwenkantrieb DN150" → NONE | Discovered: —
+2. "Stellantrieb DN150" → NONE | Discovered: —
+3. "Antrieb Absperrklappe DN150" → NONE | Discovered: —
 
-Result: NO_MATCH | Category not in catalogue
-Queries tried: [list all 5]
+Result: NO_MATCH | Category not in catalogue | 3 searches exhausted
 </example_no_match>
 
 <output_format>
-### Product 1: [Name] (Position: [X])
-**RFP:** [material, d, DN, connection]
-**Searches:** 1. "[query]" → [result] | 2. "[query]" → [result] | ...
-**Match:** MATCHED | SKU=[X] | d=[X] DN=[Y] | Confidence=[0.X]
-  -or- ALTERNATIVE | SKU=[X] | [difference] | d=[X] DN=[Y] ✓
-  -or- NO_MATCH | [reason] | Queries: [all tried]
+### Product [N]: [Name] (Position: [X])
+**RFP:** [material] | d=[X] DN=[Y] | [connection]
+**Searches:**
+1. "[query]" → [EXCELLENT/GOOD/PARTIAL/NONE] | Discovered: [family name or —]
+2. "[query]" → [result] | Discovered: [family name or —]
+3. "[query]" → [result] | Discovered: [family name or —]
+**Result:** MATCHED | SKU=[X] | Confidence=[0.X]
+  -or- ALTERNATIVE | SKU=[X] | [difference noted]
+  -or- NO_MATCH | [reason]
 
 ### Summary
 - Products in plan: {product_count}
@@ -230,8 +265,4 @@ Queries tried: [list all 5]
 - Alternative: [N]
 - No match: [N]
 </output_format>
-
-<parallel_search>
-Search for multiple independent products in parallel when possible.
-</parallel_search>
 """

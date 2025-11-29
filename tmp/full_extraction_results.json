@@ -1,1 +1,331 @@
-[]
+[
+  {
+    "products": [
+      {
+        "rfp_product": {
+          "product_name": "Pneumatischer Schwenkantrieb, DN 150 - 250",
+          "product_description": "Pneumatischer Schwenkantrieb wie vor, jedoch für Klappendimensionen DN 150 - 250 liefern und montieren. Inkl. passenden Anbausatz für angebotene Klappen.",
+          "position_number": "01.03.0460",
+          "product_category": "VALVE",
+          "material": null,
+          "connection_type": null,
+          "d_dimension": null,
+          "dn_dimension": 150,
+          "wie_vor_reference": "01.03.0450"
+        },
+        "catalogue_matches": []
+      },
+      {
+        "rfp_product": {
+          "product_name": "Pneumatischer Schwenkantrieb, DN 80 - 125",
+          "product_description": "Pneumatischer Schwenkantrieb wie vor, jedoch für Klappendimensionen DN 80 - 125 liefern und montieren",
+          "position_number": "01.03.0470",
+          "product_category": "VALVE",
+          "material": null,
+          "connection_type": null,
+          "d_dimension": null,
+          "dn_dimension": 80,
+          "wie_vor_reference": "01.03.0460"
+        },
+        "catalogue_matches": []
+      },
+      {
+        "rfp_product": {
+          "product_name": "Kugelhahn aus PP-H, DN 50",
+          "product_description": "mit beidseitigen Verschraubungen, Einlegeteile aus PE zum Stumpfschweißen, radial aus- und einbaubar, Möglichkeit der Nachrüstung eines pneumatischen oder elektrischen Stellantriebs, PN 10, Dichtungen aus Teflon (PTFE), Größe: DN 50 / da 63",
+          "position_number": "01.03.0480",
+          "product_category": "VALVE",
+          "material": "PP-H",
+          "connection_type": "Verschraubung",
+          "d_dimension": 63,
+          "dn_dimension": 50,
+          "wie_vor_reference": null
+        },
+        "catalogue_matches": [
+          {
+            "sku": "127447030063",
+            "product_name": "VKD DualBlock PP 2-Wege Kugelhahn mit PE100-LS-Stutzen",
+            "match_score": "EXCELLENT",
+            "dimension_match": "d=63 DN=50 exact match",
+            "source_page": 182,
+            "confidence": 0.92,
+            "product_family": "VKD DualBlock",
+            "connection_type_matched": "PE100-LS-Stutzen",
+            "d_matched": 63,
+            "dn_verified": true
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Kugelhahn aus PP-H, DN 40",
+          "product_description": "Leistung wie vor, jedoch Größe: DN 40 / da 50",
+          "position_number": "01.03.0490",
+          "product_category": "VALVE",
+          "material": "PP-H",
+          "connection_type": "Verschraubung",
+          "d_dimension": 50,
+          "dn_dimension": 40,
+          "wie_vor_reference": "01.03.0480"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "127447030050",
+            "product_name": "VKD DualBlock PP 2-Wege Kugelhahn mit PE100-LS-Stutzen",
+            "match_score": "EXCELLENT",
+            "dimension_match": "d=50 DN=40 exact match",
+            "source_page": 182,
+            "confidence": 0.91,
+            "product_family": "VKD DualBlock",
+            "connection_type_matched": "PE100-LS-Stutzen",
+            "d_matched": 50,
+            "dn_verified": true
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Kugelhahn aus PP-H, DN 32",
+          "product_description": "Leistung wie vor, jedoch Größe: DN 32 / da 40",
+          "position_number": "01.03.0500",
+          "product_category": "VALVE",
+          "material": "PP-H",
+          "connection_type": "Verschraubung",
+          "d_dimension": 40,
+          "dn_dimension": 32,
+          "wie_vor_reference": "01.03.0480"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "127447030040",
+            "product_name": "VKD DualBlock PP 2-Wege Kugelhahn mit PE100-LS-Stutzen",
+            "match_score": "EXCELLENT",
+            "dimension_match": "d=40 DN=32 exact match",
+            "source_page": 182,
+            "confidence": 0.91,
+            "product_family": "VKD DualBlock",
+            "connection_type_matched": "PE100-LS-Stutzen",
+            "d_matched": 40,
+            "dn_verified": true
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Kugelhahn aus PP-H, DN 25",
+          "product_description": "Leistung wie vor, jedoch Größe: DN 25 / da 32",
+          "position_number": "01.03.0510",
+          "product_category": "VALVE",
+          "material": "PP-H",
+          "connection_type": "Verschraubung",
+          "d_dimension": 32,
+          "dn_dimension": 25,
+          "wie_vor_reference": "01.03.0480"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "127447030032",
+            "product_name": "VKD DualBlock PP 2-Wege Kugelhahn mit PE100-LS-Stutzen",
+            "match_score": "EXCELLENT",
+            "dimension_match": "d=32 DN=25 exact match",
+            "source_page": 182,
+            "confidence": 0.91,
+            "product_family": "VKD DualBlock",
+            "connection_type_matched": "PE100-LS-Stutzen",
+            "d_matched": 32,
+            "dn_verified": true
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Kugelhahn aus PP-H, DN 20",
+          "product_description": "Leistung wie vor, jedoch Größe: DN 20 / da 25",
+          "position_number": "01.03.0520",
+          "product_category": "VALVE",
+          "material": "PP-H",
+          "connection_type": "Verschraubung",
+          "d_dimension": 25,
+          "dn_dimension": 20,
+          "wie_vor_reference": "01.03.0480"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "127447030025",
+            "product_name": "VKD DualBlock PP 2-Wege Kugelhahn mit PE100-LS-Stutzen",
+            "match_score": "EXCELLENT",
+            "dimension_match": "d=25 DN=20 exact match",
+            "source_page": 182,
+            "confidence": 0.91,
+            "product_family": "VKD DualBlock",
+            "connection_type_matched": "PE100-LS-Stutzen",
+            "d_matched": 25,
+            "dn_verified": true
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Kugelhahn aus PVC-U DN 50",
+          "product_description": "mit beidseitigen Verschraubungen, Einlegeteile aus PVC-U zum kleben, radial aus- und einbaubar, PN 10, Größe: DN 50 / da 63",
+          "position_number": "01.03.0530",
+          "product_category": "VALVE",
+          "material": "PVC-U",
+          "connection_type": "Verschraubung",
+          "d_dimension": 63,
+          "dn_dimension": 50,
+          "wie_vor_reference": null
+        },
+        "catalogue_matches": [
+          {
+            "sku": "121447020063",
+            "product_name": "VKD DualBlock PVC-U 2-Wege Kugelhahn mit Klebemuffe",
+            "match_score": "EXCELLENT",
+            "dimension_match": "d=63 DN=50 exact match",
+            "source_page": 45,
+            "confidence": 0.9,
+            "product_family": "VKD DualBlock",
+            "connection_type_matched": "Klebemuffe",
+            "d_matched": 63,
+            "dn_verified": true
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Kugelhahn aus PVC-U DN 40",
+          "product_description": "Leistung wie vor, jedoch Größe: DN 40 / da 50",
+          "position_number": "01.03.0540",
+          "product_category": "VALVE",
+          "material": "PVC-U",
+          "connection_type": "Verschraubung",
+          "d_dimension": 50,
+          "dn_dimension": 40,
+          "wie_vor_reference": "01.03.0530"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "121447020050",
+            "product_name": "VKD DualBlock PVC-U 2-Wege Kugelhahn mit Klebemuffe",
+            "match_score": "EXCELLENT",
+            "dimension_match": "d=50 DN=40 exact match",
+            "source_page": 45,
+            "confidence": 0.9,
+            "product_family": "VKD DualBlock",
+            "connection_type_matched": "Klebemuffe",
+            "d_matched": 50,
+            "dn_verified": true
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Kugelhahn aus PVC-U DN 32",
+          "product_description": "Leistung wie vor, jedoch Größe: DN 32 / da 40",
+          "position_number": "01.03.0550",
+          "product_category": "VALVE",
+          "material": "PVC-U",
+          "connection_type": "Verschraubung",
+          "d_dimension": 40,
+          "dn_dimension": 32,
+          "wie_vor_reference": "01.03.0530"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "121447020040",
+            "product_name": "VKD DualBlock PVC-U 2-Wege Kugelhahn mit Klebemuffe",
+            "match_score": "EXCELLENT",
+            "dimension_match": "d=40 DN=32 exact match",
+            "source_page": 45,
+            "confidence": 0.9,
+            "product_family": "VKD DualBlock",
+            "connection_type_matched": "Klebemuffe",
+            "d_matched": 40,
+            "dn_verified": true
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Kugelhahn aus PVC-U DN 25",
+          "product_description": "Leistung wie vor, jedoch Größe: DN 25 / da 32",
+          "position_number": "01.03.0560",
+          "product_category": "VALVE",
+          "material": "PVC-U",
+          "connection_type": "Verschraubung",
+          "d_dimension": 32,
+          "dn_dimension": 25,
+          "wie_vor_reference": "01.03.0530"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "121447020032",
+            "product_name": "VKD DualBlock PVC-U 2-Wege Kugelhahn mit Klebemuffe",
+            "match_score": "EXCELLENT",
+            "dimension_match": "d=32 DN=25 exact match",
+            "source_page": 45,
+            "confidence": 0.9,
+            "product_family": "VKD DualBlock",
+            "connection_type_matched": "Klebemuffe",
+            "d_matched": 32,
+            "dn_verified": true
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Handmembranventil PVC-U da 63",
+          "product_description": "mit beidseitigen Verschraubungen, Einlegeteile eine Seite aus PE zum Stumpfschweißen andere Seite PVC-U zum kleben, radial aus- und einbaubar, PN 10, Dichtungen aus Teflon (PTFE), Größe: DN 50 / da 63",
+          "position_number": "01.03.0570",
+          "product_category": "VALVE",
+          "material": "PVC-U",
+          "connection_type": "Verschraubung",
+          "d_dimension": 63,
+          "dn_dimension": 50,
+          "wie_vor_reference": null
+        },
+        "catalogue_matches": [
+          {
+            "sku": "121882051063",
+            "product_name": "DK DIALOCK Membranventil PVC-U mit Verschraubung und Klebemuffe",
+            "match_score": "EXCELLENT",
+            "dimension_match": "d=63 DN=50 exact match",
+            "source_page": 56,
+            "confidence": 0.89,
+            "product_family": "DK DIALOCK",
+            "connection_type_matched": "Verschraubung mit Klebemuffe",
+            "d_matched": 63,
+            "dn_verified": true
+          }
+        ]
+      },
+      {
+        "rfp_product": {
+          "product_name": "Handmembranventil PVC-U da 50",
+          "product_description": "mit beidseitigen Verschraubungen, Einlegeteile eine Seite aus PE zum Stumpfschweißen andere Seite PVC-U zum kleben, radial aus- und einbaubar, PN 10, Dichtungen aus Teflon (PTFE), Größe: DN 40 / da 50",
+          "position_number": "01.03.0580",
+          "product_category": "VALVE",
+          "material": "PVC-U",
+          "connection_type": "Verschraubung",
+          "d_dimension": 50,
+          "dn_dimension": 40,
+          "wie_vor_reference": "01.03.0570"
+        },
+        "catalogue_matches": [
+          {
+            "sku": "121882051050",
+            "product_name": "DK DIALOCK Membranventil PVC-U mit Verschraubung und Klebemuffe",
+            "match_score": "EXCELLENT",
+            "dimension_match": "d=50 DN=40 exact match",
+            "source_page": 56,
+            "confidence": 0.89,
+            "product_family": "DK DIALOCK",
+            "connection_type_matched": "Verschraubung mit Klebemuffe",
+            "d_matched": 50,
+            "dn_verified": true
+          }
+        ]
+      }
+    ]
+  }
+]

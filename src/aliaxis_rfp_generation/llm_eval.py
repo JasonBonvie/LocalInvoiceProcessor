@@ -32,7 +32,13 @@ EVALUATOR_PROMPT = """Bewerte die Extraktionsausgabe des Agenten auf Suchaufwand
 </inputs>
 
 <core_principle>
-GOOD oder PARTIAL Treffer zeigen, dass der Agent etwas Ähnliches gefunden hat, aber möglicherweise das optimale Produkt im Katalog verpasst hat. Diese Fälle rechtfertigen niedrigere Suchaufwand-Scores, um einen erneuten Versuch mit verbesserten Abfragen zu fördern, die einen EXCELLENT Treffer ergeben könnten.
+Der Agent soll das strukturierte Suchprotokoll befolgen:
+- Minimum 3 Suchanfragen pro Produkt dokumentieren
+- Discovery-basierte Verfeinerung nutzen (Produktfamiliennamen aus Ergebnissen in Folgesuchen verwenden)
+- Bei GOOD/PARTIAL weitersuchen bis EXCELLENT oder 5 Versuche erschöpft
+
+GOOD/PARTIAL mit vollständigem Suchprotokoll (3+ Suchen, Discovery genutzt) = akzeptabel.
+GOOD/PARTIAL mit unvollständigem Protokoll = niedrigerer Score, Retry empfohlen.
 </core_principle>
 
 <language_check>
@@ -52,21 +58,30 @@ dann ist der search_effort_score AUTOMATISCH niedrig (max 0.3) und das Feedback 
 
 <evaluation_criteria>
 1. **Suchaufwand-Qualität (50%)**
-   Bewerte, ob der Agent gründlich genug gesucht hat:
+   Prüfe ob der Agent das strukturierte Suchprotokoll befolgt hat:
 
-   - EXCELLENT Treffer: Suchaufwand ist ausreichend, wenn die Abfragen sinnvoll waren (Schlüsselbegriffe, Dimensionen, deutsche Fachbegriffe wie Muffe, Kugelhahn).
-   - Kein Treffer gefunden: Suchaufwand ist ausreichend, wenn der Agent mehrere Abfragevarianten (2+ pro Produkt) mit passenden Begriffen versucht hat.
-   - GOOD oder PARTIAL Treffer: Suchaufwand ist UNZUREICHEND, es sei denn, der Agent hat sinnvolle Abfragevarianten erschöpft. Vergib eine NIEDRIGE Punktzahl (0.3-0.5) und identifiziere spezifische Abfrageverbesserungen.
-   - **Englische Suchanfragen**: AUTOMATISCH niedrige Punktzahl (max 0.3). Der Katalog ist auf Deutsch!
+   **Guter Suchaufwand (Score 0.7-1.0) erfordert:**
+   - Minimum 3 dokumentierte Suchanfragen pro Produkt
+   - Progressive Verfeinerung sichtbar (direkt → vereinfacht → entdeckt → Alternativen)
+   - Discovery-basierte Verfeinerung: Wenn Produktfamiliennamen gefunden wurden (z.B. VKD DualBlock), wurden sie in Folgesuchen verwendet
+   - Alle Suchanfragen auf Deutsch
+
+   **Unzureichender Suchaufwand (Score 0.3-0.5):**
+   - Weniger als 3 Suchanfragen dokumentiert (außer bei EXCELLENT mit Konfidenz >0.9)
+   - Keine Discovery-Nutzung: Produktfamiliennamen gefunden aber nicht in Folgesuchen verwendet
+   - GOOD/PARTIAL Treffer ohne weitere Suchversuche
+
+   **Automatisch niedrig (max 0.3):**
+   - Englische Suchbegriffe verwendet (ball valve, actuator, etc.)
 
    Score 0.0-1.0
 
 2. **Treffergenauigkeit (50%)**
    Bewerte die Korrektheit der gefundenen Produkte:
 
-   - Sind die Dimensionen korrekt (d, DN)?
+   - Sind die Dimensionen korrekt (d für Suche, DN zur Verifizierung)?
    - Sind die Konfidenzwerte (EXCELLENT/GOOD/PARTIAL) angemessen?
-   - Bei Nicht-Treffer-Schlussfolgerungen: War die Suche wirklich erschöpfend?
+   - Bei NO_MATCH: Wurden mindestens 3 sinnvolle Suchvarianten dokumentiert?
 
    Score 0.0-1.0
 </evaluation_criteria>
