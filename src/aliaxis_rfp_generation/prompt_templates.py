@@ -17,7 +17,11 @@ def load_domain_context() -> str:
     - Section 10: Matching Algorithm Logic
     - Section 11: Common Matching Challenges & Solutions
     """
-    context_path = Path(__file__).parent.parent.parent / "context" / "consolidated-aliaxis-context.md"
+    context_path = (
+        Path(__file__).parent.parent.parent
+        / "context"
+        / "consolidated-aliaxis-context.md"
+    )
     if context_path.exists():
         return context_path.read_text()
     return ""
@@ -84,6 +88,17 @@ Product 2: 01.03.0490 | Kugelhahn PP-H | d=50 DN=40 | wie vor (01.03.0480) | 4 S
 - Search: "Kugelhahn PP-H Verschraubung d50"
 </example>
 
+<search_language_rule>
+**KRITISCH: Alle Suchanfragen MÜSSEN auf Deutsch sein!**
+Der Katalog ist auf Deutsch indexiert. NIEMALS englische Begriffe verwenden.
+
+Beispiele deutscher Fachbegriffe:
+- Kugelhahn, Absperrklappe, Stellantrieb, Antrieb
+- Verschraubung, Muffe, Klebemuffe, Einlegeteil
+- Schweißen, Stumpfschweißen, Flansch, Reduktion
+- T-Stück, Bogen, Winkel, Kupplung, Fitting
+</search_language_rule>
+
 <output_format>
 Write your complete response in {language}.
 
@@ -92,9 +107,11 @@ Write your complete response in {language}.
 ### EXTRACTED_PRODUCTS
 For each product:
 **Product [N]:** [Position] | [Name Material] | d=[X] DN=[Y] | [Connection/Notes] | [Qty]
-- Primary search: "[query with RFP German terms]"
-- Fallback search: "[simplified query]"
+- Primary search: "[deutsche Suchanfrage mit Fachbegriffen]"
+- Fallback search: "[vereinfachte deutsche Suchanfrage]"
 - wie vor: [inherited specs if applicable]
+
+**WICHTIG:** Suchanfragen immer auf Deutsch! Keine englischen Begriffe!
 </output_format>
 """
 
@@ -116,6 +133,37 @@ Process every product - skipping products causes RFP response failures.
 {domain_context}
 </domain_reference>
 
+<search_language_rule>
+**KRITISCH: Alle Suchanfragen MÜSSEN auf Deutsch sein!**
+
+NIEMALS englische Begriffe in Suchanfragen verwenden. Der Katalog ist auf Deutsch indexiert.
+
+❌ FALSCH (Englisch):
+- "actuator kit butterfly valve DN150"
+- "ball valve union connection insert"
+- "butterfly valve with actuator"
+
+✅ RICHTIG (Deutsch):
+- "Stellantrieb Absperrklappe DN150"
+- "Kugelhahn Verschraubung Einlegeteil"
+- "Absperrklappe mit Antrieb"
+
+Übersetzungstabelle (IMMER deutsche Begriffe verwenden):
+- ball valve → Kugelhahn
+- butterfly valve → Absperrklappe
+- actuator → Stellantrieb / Antrieb
+- union → Verschraubung
+- socket → Muffe / Klebemuffe
+- insert piece → Einlegeteil
+- welding → Schweißen / Stumpfschweißen
+- flange → Flansch
+- reducer → Reduktion
+- tee → T-Stück
+- elbow → Bogen / Winkel
+- coupling → Kupplung
+- fitting → Fitting / Formstück
+</search_language_rule>
+
 <search_strategy>
 For each product, search iteratively until match found or 5 attempts exhausted:
 
@@ -124,6 +172,8 @@ For each product, search iteratively until match found or 5 attempts exhausted:
 3. Connection variants: "PP Kugelhahn LS Stutzen d63"
 4. Material alternatives: "Kugelhahn PVC-U Verschraubung d63"
 5. Broaden: "Kugelhahn d63"
+
+**ALLE Suchanfragen auf Deutsch!** Keine englischen Begriffe verwenden.
 
 **Discovery-based search**: Examine results for product family names (e.g., VKD DualBlock, VEE-Easyfit).
 Use discovered names in follow-up searches to improve accuracy.

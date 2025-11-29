@@ -66,7 +66,7 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
         loop = asyncio.get_event_loop()
         plan = await loop.run_in_executor(
             None,
-            lambda: self.llm.call(
+            lambda: self.planning_llm.call(
                 PLAN_GENERATION_PROMPT.format(
                     language=language,
                     chunk_data=chunk_data,
@@ -79,6 +79,13 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
 
     llm = LLM(
         model="anthropic/claude-sonnet-4-5",
+        api_key=os.getenv("ANTHROPIC_API_KEY"),
+        temperature=0.3,
+        max_tokens=60000,
+    )
+
+    planning_llm = LLM(
+        model="anthropic/claude-opus-4-5",
         api_key=os.getenv("ANTHROPIC_API_KEY"),
         temperature=0.3,
         max_tokens=60000,
@@ -213,27 +220,27 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
             excel_file_path="tmp/extraction_results.xlsx",
         )
 
-    @listen(flatten_extraction_results)
-    # @start()
-    def push_to_s3(self):
-        """Push the extraction results to S3"""
+    # @listen(flatten_extraction_results)
+    # # @start()
+    # def push_to_s3(self):
+    #     """Push the extraction results to S3"""
 
-        # Generate target S3 URI from original RFP path
-        target_s3_uri = generate_processed_s3_uri(self.state.rfp_path_s3_uri)
+    #     # Generate target S3 URI from original RFP path
+    #     target_s3_uri = generate_processed_s3_uri(self.state.rfp_path_s3_uri)
 
-        # Path to the local Excel file (created by flatten_extraction_results)
-        local_excel_path = "tmp/extraction_results.xlsx"
+    #     # Path to the local Excel file (created by flatten_extraction_results)
+    #     local_excel_path = "tmp/extraction_results.xlsx"
 
-        # Upload to S3
-        uploaded_uri = upload_s3_file(local_excel_path, target_s3_uri)
+    #     # Upload to S3
+    #     uploaded_uri = upload_s3_file(local_excel_path, target_s3_uri)
 
-        print(f"✓ Extraction results uploaded to: {uploaded_uri}")
+    #     print(f"✓ Extraction results uploaded to: {uploaded_uri}")
 
-        return {
-            "original_rfp": self.state.rfp_path_s3_uri,
-            "processed_file": uploaded_uri,
-            "status": "success",
-        }
+    #     return {
+    #         "original_rfp": self.state.rfp_path_s3_uri,
+    #         "processed_file": uploaded_uri,
+    #         "status": "success",
+    #     }
 
     # @listen(push_to_s3)
     # def cleanup(self):

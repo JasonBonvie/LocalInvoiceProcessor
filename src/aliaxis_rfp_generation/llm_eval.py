@@ -1,106 +1,92 @@
+"""Simplified LLM evaluation for RFP extraction quality.
+
+Focuses on two dimensions only:
+1. Search effort quality - Did the agent make reasonable search attempts?
+2. Match accuracy - When matches are found, are they correct?
+
+Uses Anthropic structured outputs (claude-sonnet-4-5) with threshold-based pass/fail.
+No hard failure conditions - just overall_score >= 0.7 to pass.
+"""
+
 from typing import Tuple
 
 from crewai.lite_agent import LiteAgentOutput
 
-from aliaxis_rfp_generation.clients.openai_client import (
-    call_openai_structured_output,
-    create_openai_client,
-)
-from aliaxis_rfp_generation.types import EnhancedEvaluationScore, EvaluationScore
+from aliaxis_rfp_generation.clients.anthropic_client import AnthropicClient
+from aliaxis_rfp_generation.types import SimpleEvaluationScore
 
-EVALUATOR_PROMPT = """You are an expert evaluator assessing product extraction and search quality for Aliaxis RFP processing.
-
-<critical_principle>
-Evaluate BOTH:
-1. Did the agent extract ALL products from the chunk?
-2. Did the agent make THOROUGH search efforts for EACH product?
-
-A product with NO_MATCH is acceptable IF 3+ search variations were tried.
-A product with NO_MATCH is FAILING if only 1-2 generic searches were attempted.
-</critical_principle>
+EVALUATOR_PROMPT = """Bewerte die Extraktionsausgabe des Agenten auf Suchaufwand und Treffergenauigkeit.
 
 <inputs>
-**Original Chunk:**
+**Chunk:**
 {chunk_text}
 
-**Extraction Plan (includes suggested queries):**
+**Extraktionsplan:**
 {extraction_plan}
 
-**Agent Output:**
+**Agentenausgabe:**
 {agent_output}
 
-**Agent Messages (search history):**
+**Suchverlauf (Tool-Aufrufe):**
 {messages}
 </inputs>
 
+<core_principle>
+GOOD oder PARTIAL Treffer zeigen, dass der Agent etwas Ähnliches gefunden hat, aber möglicherweise das optimale Produkt im Katalog verpasst hat. Diese Fälle rechtfertigen niedrigere Suchaufwand-Scores, um einen erneuten Versuch mit verbesserten Abfragen zu fördern, die einen EXCELLENT Treffer ergeben könnten.
+</core_principle>
+
+<language_check>
+**KRITISCH: Prüfe ob Suchanfragen auf Deutsch sind!**
+
+Der Katalog ist auf Deutsch indexiert. Englische Suchbegriffe führen zu schlechten Ergebnissen.
+
+Wenn der Agent englische Begriffe verwendet hat (z.B. "ball valve", "butterfly valve", "actuator", "insert piece"),
+dann ist der search_effort_score AUTOMATISCH niedrig (max 0.3) und das Feedback MUSS die deutschen Alternativen nennen:
+- ball valve → Kugelhahn
+- butterfly valve → Absperrklappe
+- actuator → Stellantrieb / Antrieb
+- union → Verschraubung
+- insert piece → Einlegeteil
+- socket → Muffe / Klebemuffe
+</language_check>
+
 <evaluation_criteria>
-Evaluate across these dimensions:
+1. **Suchaufwand-Qualität (50%)**
+   Bewerte, ob der Agent gründlich genug gesucht hat:
 
-1. **Product Identification Completeness (30% weight)**
-   - Did agent identify ALL product mentions in the chunk?
-   - Count position numbers in chunk vs products in output
-   - Were "wie vor" references properly resolved?
+   - EXCELLENT Treffer: Suchaufwand ist ausreichend, wenn die Abfragen sinnvoll waren (Schlüsselbegriffe, Dimensionen, deutsche Fachbegriffe wie Muffe, Kugelhahn).
+   - Kein Treffer gefunden: Suchaufwand ist ausreichend, wenn der Agent mehrere Abfragevarianten (2+ pro Produkt) mit passenden Begriffen versucht hat.
+   - GOOD oder PARTIAL Treffer: Suchaufwand ist UNZUREICHEND, es sei denn, der Agent hat sinnvolle Abfragevarianten erschöpft. Vergib eine NIEDRIGE Punktzahl (0.3-0.5) und identifiziere spezifische Abfrageverbesserungen.
+   - **Englische Suchanfragen**: AUTOMATISCH niedrige Punktzahl (max 0.3). Der Katalog ist auf Deutsch!
 
-2. **Search Effort Quality (40% weight)** ← MOST IMPORTANT
-   - Did agent make 3+ distinct search attempts per product?
-   - Were queries from extraction plan tried?
-   - Were German technical terms used (Muffe, Kugelhahn, Verschraubung)?
-   - Were dimensions included (d63, DN 50, SDR 11)?
-   - Were material variations tried (PP-H, PVC-U, PE-HD)?
-   - Did agent DISCOVER and USE family names from search results?
+   Score 0.0-1.0
 
-3. **Match Accuracy (20% weight)**
-   - For matched products: do dimensions match (d AND DN for valves)?
-   - Were partial matches identified and explained?
+2. **Treffergenauigkeit (50%)**
+   Bewerte die Korrektheit der gefundenen Produkte:
 
-4. **Persistence (10% weight)**
-   - When no match found, did agent try alternative approaches?
-   - Did agent suggest ALTERNATIVE materials when exact not available?
+   - Sind die Dimensionen korrekt (d, DN)?
+   - Sind die Konfidenzwerte (EXCELLENT/GOOD/PARTIAL) angemessen?
+   - Bei Nicht-Treffer-Schlussfolgerungen: War die Suche wirklich erschöpfend?
+
+   Score 0.0-1.0
 </evaluation_criteria>
 
-<search_strategy_ratings>
-Rate EACH product's search effort:
+<scoring>
+- overall_score = (search_effort_score + match_accuracy_score) / 2
+- passed = overall_score >= 0.7
+</scoring>
 
-**THOROUGH**: 3+ searches, tried plan queries, German terms, dimensions included → PASS
-**ADEQUATE**: 2-3 searches, reasonable variation → PASS
-**INSUFFICIENT**: 1-2 searches, missed plan queries → FAIL, needs retry
-**LAZY**: 0-1 searches, no effort → FAIL, needs retry
-</search_strategy_ratings>
+<feedback_guidelines>
+Wenn passed=false, gib präzises Feedback auf DEUTSCH (2-3 Sätze max):
+- Nenne den Hauptmangel (z.B. "Englische Suchbegriffe verwendet statt deutscher Fachbegriffe")
+- Gib 1-2 konkrete deutsche Suchvorschläge zur Verbesserung
+- Bei englischen Begriffen: Nenne die korrekten deutschen Alternativen
 
-<critical_failure_conditions>
-Automatically FAIL (passed=false) if:
-- Products in chunk > products extracted (completeness_ratio < 0.8)
-- ANY product has LAZY search strategy (0-1 attempts)
-- >30% of products have INSUFFICIENT strategy
-- Agent provided matches without any documented search evidence
-</critical_failure_conditions>
+Beispiel-Feedback:
+"Englische Suchbegriffe 'ball valve' und 'actuator' verwendet. Nutze stattdessen: 'Kugelhahn PP-H Verschraubung d63' und 'Stellantrieb Absperrklappe DN150'."
 
-<actionable_feedback>
-For products rated INSUFFICIENT or LAZY, provide:
-1. untried_plan_queries: Queries from plan not attempted
-2. suggested_new_queries: Additional query suggestions with German terms + dimensions
-
-Example:
-- product_name: "Kugelhahn aus PP-H, DN 50"
-- search_strategy_quality: "INSUFFICIENT"
-- issues: ["Only 1 search", "Didn't try material variations", "Didn't use discovered family names"]
-- untried_plan_queries: ["PP Kugelhahn Verschraubung d63", "Kugelhahn PP-H d63 DN50"]
-- suggested_new_queries: ["PP-H Absperrkugelhahn d63", "Kugelhahn Verschraubung Einlegeteile d63"]
-</actionable_feedback>
-
-<output_format>
-Return structured JSON with:
-- overall_score: 0.0-1.0 (average of per-product strategy scores)
-- passed: boolean based on criteria above
-- products_in_plan: count of products in extraction plan
-- products_processed: count of products in agent output
-- completeness_ratio: products_processed / products_in_plan
-- missing_products: list of position numbers not processed
-- product_evaluations: array with per-product breakdown
-- products_with_insufficient_search: list of product names with INSUFFICIENT or LAZY strategy
-- priority_actions: ordered list of specific retry actions (max 5)
-- summary_feedback: 2-3 sentence actionable summary
-</output_format>"""
+Feedback muss umsetzbar und direkt für den erneuten Versuch verwendbar sein.
+</feedback_guidelines>"""
 
 
 def evaluate_agent_output(
@@ -112,14 +98,16 @@ def evaluate_agent_output(
     """
     Factory function that returns a guardrail function for agent output evaluation.
 
-    Evaluates BOTH:
-    1. Completeness: Did agent process all products from the plan?
-    2. Search depth: Did agent make thorough search efforts for each product?
+    Evaluates:
+    1. Search effort: Did agent make reasonable search attempts?
+    2. Match accuracy: Are matched products correct?
+
+    No hard failure conditions - uses threshold-based pass/fail only.
 
     Args:
         chunk_text: The original chunk text provided as input
         extraction_plan: The extraction plan that should guide the agent
-        product_count: Number of products expected from the extraction plan
+        product_count: Number of products expected (not used in simplified eval)
         threshold: Minimum score required to pass (default: 0.7)
 
     Returns:
@@ -127,10 +115,10 @@ def evaluate_agent_output(
     """
 
     def guardrail(agent_output: LiteAgentOutput) -> Tuple[bool, str]:
-        """Guardrail function that evaluates agent output"""
+        """Guardrail function that evaluates agent output using Anthropic."""
 
-        # Create OpenAI client
-        client = create_openai_client()
+        # Create Anthropic client
+        client = AnthropicClient()
 
         # Format the evaluation prompt
         user_prompt = EVALUATOR_PROMPT.format(
@@ -140,70 +128,20 @@ def evaluate_agent_output(
             messages=str(agent_output.messages),
         )
 
-        # Use OpenAI structured output for guaranteed JSON response
-        evaluation: EnhancedEvaluationScore = call_openai_structured_output(
-            client=client,
-            model="gpt-4.1",
-            system_prompt="You are an expert evaluator assessing extraction completeness and search quality. Always respond with valid JSON matching the schema.",
-            user_prompt=user_prompt,
-            output_schema=EnhancedEvaluationScore,
-            temperature=0.3,
+        # Use Anthropic structured output for guaranteed schema response
+        evaluation: SimpleEvaluationScore = client.call_anthropic_structured_sync(
+            prompt=user_prompt,
+            output_model=SimpleEvaluationScore,
+            model="claude-sonnet-4-5",
+            max_tokens=1024,
         )
 
         print(f"Score: {evaluation.overall_score:.2f}")
+        print(f"  Search effort: {evaluation.search_effort_score:.2f}")
+        print(f"  Match accuracy: {evaluation.match_accuracy_score:.2f}")
         print(f"Passed: {evaluation.passed}")
-        print(f"Completeness: {evaluation.products_processed}/{evaluation.products_in_plan}")
 
-        # Build actionable feedback string for the agent
-        if not evaluation.passed:
-            feedback_parts = [
-                f"RETRY NEEDED - Score: {evaluation.overall_score:.2f}",
-                f"Completeness: {evaluation.products_processed}/{evaluation.products_in_plan} ({evaluation.completeness_ratio:.0%})",
-                "",
-            ]
-
-            if evaluation.missing_products:
-                feedback_parts.append(f"## Missing products: {', '.join(evaluation.missing_products)}")
-                feedback_parts.append("")
-
-            feedback_parts.append("## Products with insufficient search strategy:")
-
-            for prod_eval in evaluation.product_evaluations:
-                if prod_eval.search_strategy_quality in ["INSUFFICIENT", "LAZY"]:
-                    feedback_parts.append(f"\n### {prod_eval.product_name}")
-                    if prod_eval.position_number:
-                        feedback_parts.append(f"Position: {prod_eval.position_number}")
-                    feedback_parts.append(
-                        f"Strategy: {prod_eval.search_strategy_quality}"
-                    )
-                    feedback_parts.append(
-                        f"Search attempts: {prod_eval.search_attempts_observed}"
-                    )
-
-                    if prod_eval.issues:
-                        feedback_parts.append(f"Issues: {', '.join(prod_eval.issues)}")
-
-                    if prod_eval.untried_plan_queries:
-                        feedback_parts.append("Untried queries from plan:")
-                        for query in prod_eval.untried_plan_queries:
-                            feedback_parts.append(f'  - "{query}"')
-
-                    if prod_eval.suggested_new_queries:
-                        feedback_parts.append("Additional suggested queries:")
-                        for query in prod_eval.suggested_new_queries:
-                            feedback_parts.append(f'  - "{query}"')
-
-                    if prod_eval.reasoning:
-                        feedback_parts.append(f"Reasoning: {prod_eval.reasoning}")
-
-            if evaluation.priority_actions:
-                feedback_parts.append("\n## Priority Actions:")
-                for i, action in enumerate(evaluation.priority_actions, 1):
-                    feedback_parts.append(f"{i}. {action}")
-
-            return (False, "\n".join(feedback_parts))
-
-        # Passed - return summary
-        return (True, evaluation.summary_feedback)
+        # Simple pass/fail based on threshold - no complex feedback generation
+        return (evaluation.passed, evaluation.feedback)
 
     return guardrail

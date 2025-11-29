@@ -167,3 +167,27 @@ class EnhancedEvaluationScore(BaseModel):
     summary_feedback: str = Field(
         default="", description="Concise actionable summary"
     )
+
+
+class SimpleEvaluationScore(BaseModel):
+    """Simplified evaluation focusing on search effort and match accuracy only.
+
+    No hard failure conditions - uses threshold-based pass/fail logic.
+    """
+
+    passed: bool = Field(description="True if overall_score >= 0.7")
+    search_effort_score: float = Field(
+        ge=0.0, le=1.0,
+        description="Quality of search attempts (2+ queries, appropriate terms)"
+    )
+    match_accuracy_score: float = Field(
+        ge=0.0, le=1.0,
+        description="Accuracy of matches found (correct dimensions, justified scores)"
+    )
+    overall_score: float = Field(
+        ge=0.0, le=1.0,
+        description="Average of search_effort and match_accuracy"
+    )
+    feedback: str = Field(
+        description="Concise actionable feedback for retry (2-3 sentences max)"
+    )

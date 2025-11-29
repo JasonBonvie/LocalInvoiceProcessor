@@ -8,7 +8,7 @@ dependencies = [
     "crewai[anthropic]==1.6.1",
     "boto3>=1.40.64",
     "markdownify>=1.2.0",
-    "anthropic>=0.42.0",
+    "anthropic>=0.75.0",
     "pandas>=2.3.3",
     "pinecone>=8.0.0",
     "unstructured-client>=0.30.6",

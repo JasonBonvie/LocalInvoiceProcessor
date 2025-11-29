@@ -35,7 +35,7 @@ class PineconeSearchTool(BaseTool):
     description: str = (
         "Performs semantic vector similarity search over a Pinecone index with reranking. "
         "Uses a two-stage retrieval process: first retrieves top_k candidates via vector search, "
-        "then reranks them using the bge-reranker-v2-m3 multilingual model for improved relevance. "
+        "then reranks them using Cohere rerank-3.5 for improved relevance. "
         "Returns the top_n most relevant results with rerank scores and metadata. "
         "Useful for finding relevant products, documents, or items based on semantic meaning."
     )
@@ -96,21 +96,20 @@ class PineconeSearchTool(BaseTool):
             if not valid_docs:
                 return f"Error: No documents contain the rerank field '{rerank_field}'. Available fields: {list(documents[0].keys()) if documents else 'none'}"
 
-            # Stage 2: Rerank using bge-reranker-v2-m3 (multilingual)
+            # Stage 2: Rerank using Cohere rerank-3.5
             ranked_results = pc.inference.rerank(
-                model="pinecone-rerank-v0",
+                model="cohere-rerank-3.5",
                 query=query,
                 documents=valid_docs,
                 top_n=top_n,
                 rank_fields=[rerank_field],
                 return_documents=True,
-                parameters={"truncate": "END"},
             )
 
             # Format reranked results
             output_lines = [
                 f"Found {len(ranked_results.data)} results for query: '{query}' "
-                f"(reranked from {len(valid_docs)} candidates with bge-reranker-v2-m3)\n"
+                f"(reranked from {len(valid_docs)} candidates with cohere-rerank-3.5)\n"
             ]
 
             for idx, item in enumerate(ranked_results.data, 1):
