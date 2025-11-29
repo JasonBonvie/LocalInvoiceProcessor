@@ -53,8 +53,8 @@ class AliaxisProductMatch(BaseModel):
     # specifications: List[ProductSpecs] = Field(
     #     description="Specifications from catalogue"
     # )
-    match_score: Literal["EXCELLENT", "GOOD", "PARTIAL", "POOR", "NONE"] = Field(
-        description=" Quality of the match between the RFP product and the catalogue product. EXCELLENT, GOOD, PARTIAL, POOR, or NONE"
+    match_score: Literal["EXCELLENT", "GOOD", "PARTIAL", "POOR", "NONE", "ALTERNATIVE"] = Field(
+        description="Quality of the match. ALTERNATIVE = correct dimensions but different material"
     )
     dimension_match: Optional[str] = Field(
         default=None,
@@ -141,10 +141,16 @@ class ProductSearchEvaluation(BaseModel):
 
 
 class EnhancedEvaluationScore(BaseModel):
-    """Evaluation focused on search strategy quality"""
+    """Evaluation focused on search strategy quality and completeness"""
 
     overall_score: float = Field(ge=0.0, le=1.0)
     passed: bool = Field(description="True if search strategy was adequate overall")
+
+    # Completeness tracking
+    products_in_plan: int = Field(default=0, description="Total products identified in plan")
+    products_processed: int = Field(default=0, description="Products actually processed")
+    completeness_ratio: float = Field(default=0.0, ge=0.0, le=1.0, description="processed/plan ratio")
+    missing_products: List[str] = Field(default=[], description="Position numbers not processed")
 
     # Per-product breakdown
     product_evaluations: List[ProductSearchEvaluation] = Field(default=[])

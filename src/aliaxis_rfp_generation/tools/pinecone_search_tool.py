@@ -98,7 +98,7 @@ class PineconeSearchTool(BaseTool):
 
             # Stage 2: Rerank using bge-reranker-v2-m3 (multilingual)
             ranked_results = pc.inference.rerank(
-                model="bge-reranker-v2-m3",
+                model="pinecone-rerank-v0",
                 query=query,
                 documents=valid_docs,
                 top_n=top_n,
