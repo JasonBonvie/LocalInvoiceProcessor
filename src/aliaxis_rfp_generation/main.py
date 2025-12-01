@@ -137,7 +137,7 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
     async def analyze_chunks(self, chunks):
         """Analyze each chunk to extract product requirements asynchronously with max 3 concurrent agents"""
         language = "German"
-        semaphore = asyncio.Semaphore(7)
+        semaphore = asyncio.Semaphore(3)
         os.makedirs("tmp", exist_ok=True)
 
         # Generate plans for all chunks asynchronously

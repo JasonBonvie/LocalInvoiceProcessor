@@ -65,6 +65,7 @@ dann ist der search_effort_score AUTOMATISCH niedrig (max 0.3) und das Feedback 
    - Progressive Verfeinerung sichtbar (direkt → vereinfacht → entdeckt → Alternativen)
    - Discovery-basierte Verfeinerung: Wenn Produktfamiliennamen gefunden wurden (z.B. VKD DualBlock), wurden sie in Folgesuchen verwendet
    - Alle Suchanfragen auf Deutsch
+   - AUSNAHME: Bei EXCELLENT Treffern (Konfidenz >0.9) ist auch 1-2 Suchanfragen akzeptabel
 
    **Unzureichender Suchaufwand (Score 0.3-0.5):**
    - Weniger als 3 Suchanfragen dokumentiert (außer bei EXCELLENT mit Konfidenz >0.9)
@@ -87,8 +88,12 @@ dann ist der search_effort_score AUTOMATISCH niedrig (max 0.3) und das Feedback 
 </evaluation_criteria>
 
 <scoring>
-- overall_score = (search_effort_score + match_accuracy_score) / 2
-- passed = overall_score >= 0.7
+Die Gewichtung hängt von der Treffergenauigkeit ab:
+- Bei match_accuracy >= 0.8: overall_score = search_effort × 0.15 + match_accuracy × 0.85
+- Bei match_accuracy >= 0.5: overall_score = search_effort × 0.35 + match_accuracy × 0.65
+- Sonst: overall_score = search_effort × 0.60 + match_accuracy × 0.40
+
+passed = overall_score >= 0.7
 </scoring>
 
 <feedback_guidelines>
