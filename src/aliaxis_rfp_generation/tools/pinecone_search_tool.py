@@ -15,19 +15,6 @@ class PineconeSearchToolInput(BaseModel):
         description="The search query text to find similar items in the Pinecone vector database. "
         "This will be converted to an embedding and used for semantic similarity search.",
     )
-    top_k: int = Field(
-        default=10,
-        description="Number of initial results to retrieve from vector search before reranking. "
-        "A larger value gives the reranker more candidates to choose from.",
-    )
-    top_n: int = Field(
-        default=5,
-        description="Number of results to return after reranking. Must be <= top_k.",
-    )
-    rerank_field: str = Field(
-        default="text",
-        description="The metadata field containing text content to use for reranking.",
-    )
 
 
 class PineconeSearchTool(BaseTool):
@@ -44,18 +31,14 @@ class PineconeSearchTool(BaseTool):
     def _run(
         self,
         query: str,
-        top_k: int = 10,
+        top_k: int = 20,
         top_n: int = 5,
-        rerank_field: str = "text",
     ) -> str:
         """
         Execute two-stage vector similarity search with reranking in Pinecone.
 
         Args:
             query: The search query text
-            top_k: Number of initial candidates to retrieve before reranking
-            top_n: Number of results to return after reranking
-            rerank_field: Metadata field to use for reranking
 
         Returns:
             Formatted string containing reranked search results with scores and metadata
@@ -76,7 +59,7 @@ class PineconeSearchTool(BaseTool):
             results = index.query(
                 namespace="default",
                 vector=query_embedding,
-                top_k=top_k,
+                top_k=20,
                 include_metadata=True,
             )
 
@@ -92,9 +75,7 @@ class PineconeSearchTool(BaseTool):
                 documents.append(doc)
 
             # Check if documents have the rerank field
-            valid_docs = [doc for doc in documents if rerank_field in doc]
-            if not valid_docs:
-                return f"Error: No documents contain the rerank field '{rerank_field}'. Available fields: {list(documents[0].keys()) if documents else 'none'}"
+            valid_docs = [doc for doc in documents if "text" in doc]
 
             # Stage 2: Rerank using Cohere rerank-3.5
             ranked_results = pc.inference.rerank(
@@ -102,7 +83,7 @@ class PineconeSearchTool(BaseTool):
                 query=query,
                 documents=valid_docs,
                 top_n=top_n,
-                rank_fields=[rerank_field],
+                rank_fields=["text"],
                 return_documents=True,
             )
 
