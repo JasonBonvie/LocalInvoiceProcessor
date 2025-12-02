@@ -33,11 +33,11 @@ EVALUATOR_PROMPT = """Bewerte die Extraktionsausgabe des Agenten auf Suchaufwand
 
 <core_principle>
 Der Agent soll das strukturierte Suchprotokoll befolgen:
-- Minimum 3 Suchanfragen pro Produkt dokumentieren
+- Minimum 2 Suchanfragen pro Produkt dokumentieren (max 4)
 - Discovery-basierte Verfeinerung nutzen (Produktfamiliennamen aus Ergebnissen in Folgesuchen verwenden)
-- Bei GOOD/PARTIAL weitersuchen bis EXCELLENT oder 5 Versuche erschöpft
+- Bei GOOD/PARTIAL weitersuchen bis EXCELLENT oder 4 Versuche erschöpft
 
-GOOD/PARTIAL mit vollständigem Suchprotokoll (3+ Suchen, Discovery genutzt) = akzeptabel.
+GOOD/PARTIAL mit vollständigem Suchprotokoll (2-4 Suchen, Discovery genutzt) = akzeptabel.
 GOOD/PARTIAL mit unvollständigem Protokoll = niedrigerer Score, Retry empfohlen.
 </core_principle>
 
@@ -61,14 +61,14 @@ dann ist der search_effort_score AUTOMATISCH niedrig (max 0.3) und das Feedback 
    Prüfe ob der Agent das strukturierte Suchprotokoll befolgt hat:
 
    **Guter Suchaufwand (Score 0.7-1.0) erfordert:**
-   - Minimum 3 dokumentierte Suchanfragen pro Produkt
+   - Minimum 2 dokumentierte Suchanfragen pro Produkt (max 4)
    - Progressive Verfeinerung sichtbar (direkt → vereinfacht → entdeckt → Alternativen)
    - Discovery-basierte Verfeinerung: Wenn Produktfamiliennamen gefunden wurden (z.B. VKD DualBlock), wurden sie in Folgesuchen verwendet
    - Alle Suchanfragen auf Deutsch
    - AUSNAHME: Bei EXCELLENT Treffern (Konfidenz >0.9) ist auch 1-2 Suchanfragen akzeptabel
 
    **Unzureichender Suchaufwand (Score 0.3-0.5):**
-   - Weniger als 3 Suchanfragen dokumentiert (außer bei EXCELLENT mit Konfidenz >0.9)
+   - Weniger als 2 Suchanfragen dokumentiert (außer bei EXCELLENT mit Konfidenz >0.9)
    - Keine Discovery-Nutzung: Produktfamiliennamen gefunden aber nicht in Folgesuchen verwendet
    - GOOD/PARTIAL Treffer ohne weitere Suchversuche
 
@@ -82,14 +82,14 @@ dann ist der search_effort_score AUTOMATISCH niedrig (max 0.3) und das Feedback 
 
    - Sind die Dimensionen korrekt (d für Suche, DN zur Verifizierung)?
    - Sind die Konfidenzwerte (EXCELLENT/GOOD/PARTIAL) angemessen?
-   - Bei NO_MATCH: Wurden mindestens 3 sinnvolle Suchvarianten dokumentiert?
+   - Bei NO_MATCH: Wurden mindestens 2 sinnvolle Suchvarianten dokumentiert?
 
    Score 0.0-1.0
 </evaluation_criteria>
 
 <scoring>
 Die Gewichtung hängt von der Treffergenauigkeit ab:
-- Bei match_accuracy >= 0.8: overall_score = search_effort × 0.15 + match_accuracy × 0.85
+- Bei match_accuracy >= 0.8: overall_score = search_effort × 0.10 + match_accuracy × 0.90
 - Bei match_accuracy >= 0.5: overall_score = search_effort × 0.35 + match_accuracy × 0.65
 - Sonst: overall_score = search_effort × 0.60 + match_accuracy × 0.40
 

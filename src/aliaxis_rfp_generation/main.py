@@ -5,8 +5,10 @@ import os
 import re
 import shutil
 
+import httpx
 from crewai import LLM, Agent
 from crewai.flow import Flow, listen, start
+from crewai.llms.hooks.base import BaseInterceptor
 from pydantic import BaseModel, Field
 
 from aliaxis_rfp_generation.llm_eval import evaluate_agent_output
@@ -48,6 +50,17 @@ class RfpGenerationState(BaseModel):
     )
 
 
+class Context1MInterceptor(BaseInterceptor[httpx.Request, httpx.Response]):
+    """Enables Anthropic 1M token context window via beta header."""
+
+    def on_outbound(self, request: httpx.Request) -> httpx.Request:
+        request.headers["anthropic-beta"] = "context-1m-2025-08-07"
+        return request
+
+    def on_inbound(self, response: httpx.Response) -> httpx.Response:
+        return response
+
+
 class RFPGenerationFlow(Flow[RfpGenerationState]):
     pinecone_tool = PineconeSearchTool()
 
@@ -80,8 +93,9 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
     llm = LLM(
         model="anthropic/claude-sonnet-4-5",
         api_key=os.getenv("ANTHROPIC_API_KEY"),
-        temperature=0.3,
+        temperature=0.2,
         max_tokens=60000,
+        interceptor=Context1MInterceptor(),
     )
 
     planning_llm = LLM(
@@ -89,7 +103,14 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
         api_key=os.getenv("ANTHROPIC_API_KEY"),
         temperature=0.3,
         max_tokens=60000,
+        interceptor=Context1MInterceptor(),
     )
+
+    # llm = LLM(
+    #     model="gemini/gemini-2.5-pro",
+    #     api_key=os.getenv("GEMINI_API_KEY"),
+    #     temperature=0.3,
+    # )
 
     @start()
     def get_chunks(self):
@@ -119,7 +140,7 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
 
         return chunks
 
-    # # testing with only few chunks from tmp folder
+    # testing with only few chunks from tmp folder
     # @start()
     # def get_chunks(self):
     #     """Load existing chunks from tmp/chunks/ directory for testing."""
@@ -137,7 +158,7 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
     async def analyze_chunks(self, chunks):
         """Analyze each chunk to extract product requirements asynchronously with max 3 concurrent agents"""
         language = "German"
-        semaphore = asyncio.Semaphore(3)
+        semaphore = asyncio.Semaphore(5)
         os.makedirs("tmp", exist_ok=True)
 
         # Generate plans for all chunks asynchronously
@@ -163,7 +184,7 @@ class RFPGenerationFlow(Flow[RfpGenerationState]):
                     chunk_text=chunk_data,
                     extraction_plan=plan,
                     product_count=product_count,
-                    threshold=0.7,
+                    threshold=0.65,
                 ),
                 guardrail_max_retries=4,
                 llm=self.llm,

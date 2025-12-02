@@ -21,18 +21,26 @@ class PineconeSearchTool(BaseTool):
     name: str = "Pinecone Vector Search"
     description: str = (
         "Performs semantic vector similarity search over a Pinecone index with reranking. "
-        "Uses a two-stage retrieval process: first retrieves top_k candidates via vector search, "
-        "then reranks them using Cohere rerank-3.5 for improved relevance. "
-        "Returns the top_n most relevant results with rerank scores and metadata. "
-        "Useful for finding relevant products, documents, or items based on semantic meaning."
+        "Returns up to 3 results with rerank scores. "
+        "\n\n"
+        "WICHTIG - PRODUKTFAMILIEN VERIFIZIEREN:\n"
+        "1. Durchsuche ALLE Ergebnisse, nicht nur das erste!\n"
+        "2. Für PE-Bogen: Prüfe Commercial Code (GBE/GKE = formgespritzt, SBE = gedrückt)\n"
+        "3. Standard-RFPs benötigen GBE/GKE (PE 11.94.517), NICHT SBE (PE 19.93.517)\n"
+        "4. Prüfe SDR-Klasse: PN10 = SDR17, PN16 = SDR11\n"
+        "\n"
+        "BESTE SUCHSTRATEGIE für PE-Fittings:\n"
+        "- Commercial Code: 'GBE17500' (bestes Ergebnis)\n"
+        "- Product Code: 'PE 11.94.517 d500'\n"
+        "- Mit Herstellung: 'Bogen 90 PE SDR17 d500 kurz formgespritzt'\n"
     )
     args_schema: Type[BaseModel] = PineconeSearchToolInput
 
     def _run(
         self,
         query: str,
-        top_k: int = 20,
-        top_n: int = 5,
+        top_k: int = 30,
+        top_n: int = 3,
     ) -> str:
         """
         Execute two-stage vector similarity search with reranking in Pinecone.
@@ -59,7 +67,7 @@ class PineconeSearchTool(BaseTool):
             results = index.query(
                 namespace="default",
                 vector=query_embedding,
-                top_k=20,
+                top_k=top_k,
                 include_metadata=True,
             )
 
@@ -101,15 +109,11 @@ class PineconeSearchTool(BaseTool):
                 doc_dict = item.document.to_dict()
                 output_lines.append(f"ID: {doc_dict.get('id', 'N/A')}")
 
-                # Include document fields (metadata)
-                output_lines.append("Metadata:")
-                for key, value in doc_dict.items():
-                    if key != "id":  # Skip id as it's already shown
-                        # Truncate long values for readability
-                        str_value = str(value)
-                        if len(str_value) > 500:
-                            str_value = str_value[:500] + "..."
-                        output_lines.append(f"  - {key}: {str_value}")
+                # Include only essential document fields (text and table_as_html)
+                output_lines.append("Content:")
+                for key in ("text", "table_as_html"):
+                    if key in doc_dict and doc_dict[key]:
+                        output_lines.append(f"  {doc_dict[key]}")
 
             return "\n".join(output_lines)
 

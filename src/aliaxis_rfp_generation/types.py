@@ -19,10 +19,15 @@ class ProductDetails(BaseModel):
 
     product_name: str = Field(description="Product name in original language")
     product_description: str = Field(description="Full description from RFP")
-    # specifications: List[ProductSpecs] = Field(description="All specifications")
-    # quantity: Optional[str] = Field(default=None, description="Quantity required")
     position_number: Optional[str] = Field(
         default=None, description="Position/item number in RFP"
+    )
+    # Quantity fields
+    quantity: Optional[int] = Field(
+        default=None, description="Numeric quantity required (e.g., 2000)"
+    )
+    quantity_unit: Optional[str] = Field(
+        default=None, description="Unit of quantity: St (Stück), m (meter), kg, etc."
     )
     # Domain-aware extraction fields
     product_category: Optional[str] = Field(

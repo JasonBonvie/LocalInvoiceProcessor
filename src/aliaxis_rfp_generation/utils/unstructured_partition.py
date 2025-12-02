@@ -45,11 +45,11 @@ def extract_orig_elements(orig_elements: str) -> list[dict]:
 def process_pdf_to_chunks(
     pdf_path: str,
     output_dir: str = "tmp/chunks",
-    max_characters: int = 4000,
-    new_after_n_chars: int = 3000,
-    combine_text_under_n_chars: int = 500,
-    overlap: int = 400,
-    multipage_sections: bool = True,
+    max_characters: int = 1500,
+    new_after_n_chars: int = 1000,
+    combine_text_under_n_chars: int = 300,
+    overlap: int = 350,
+    multipage_sections: bool = False,
 ) -> list[dict[str, Any]]:
     """
     Process PDF using direct partition API with built-in chunking.
