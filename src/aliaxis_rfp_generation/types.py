@@ -15,35 +15,18 @@ from pydantic import BaseModel, Field
 
 
 class ProductDetails(BaseModel):
-    """Product as described in RFP"""
+    """Product as described in RFP - simplified output"""
 
     product_name: str = Field(description="Product name in original language")
     product_description: str = Field(description="Full description from RFP")
     position_number: Optional[str] = Field(
         default=None, description="Position/item number in RFP"
     )
-    # Quantity fields
     quantity: Optional[int] = Field(
         default=None, description="Numeric quantity required (e.g., 2000)"
     )
     quantity_unit: Optional[str] = Field(
         default=None, description="Unit of quantity: St (Stück), m (meter), kg, etc."
-    )
-    # Domain-aware extraction fields
-    product_category: Optional[str] = Field(
-        default=None, description="VALVE, FITTING, PIPE, or FLANGE"
-    )
-    material: Optional[str] = Field(
-        default=None, description="Material code: PVC-U, PE-HD, PP-H, etc."
-    )
-    connection_type: Optional[str] = Field(
-        default=None, description="Klebemuffe, Klebestutzen, Gewindemuffe, Flansch, etc."
-    )
-    d_dimension: Optional[int] = Field(
-        default=None, description="Outer diameter (d/da) in mm - primary search dimension"
-    )
-    dn_dimension: Optional[int] = Field(
-        default=None, description="Nominal diameter (DN) - verification dimension for valves"
     )
     wie_vor_reference: Optional[str] = Field(
         default=None, description="Position number of reference product for 'wie vor'"
@@ -51,36 +34,15 @@ class ProductDetails(BaseModel):
 
 
 class AliaxisProductMatch(BaseModel):
-    """Single catalogue product match"""
+    """Single catalogue product match - simplified output"""
 
     sku: str = Field(description="Product SKU/Best.-Nr.")
     product_name: str = Field(description="Product name from catalogue")
-    # specifications: List[ProductSpecs] = Field(
-    #     description="Specifications from catalogue"
-    # )
     match_score: Literal["EXCELLENT", "GOOD", "PARTIAL", "POOR", "NONE", "ALTERNATIVE"] = Field(
-        description="Quality of the match. ALTERNATIVE = correct dimensions but different material"
+        description="Quality of the match"
     )
-    dimension_match: Optional[str] = Field(
-        default=None,
-        description="How dimensions were matched (e.g., 'd=280 exact match')",
-    )
-    source_page: Optional[int] = Field(default=None, description="Catalogue page")
     confidence: float = Field(
         default=0.0, description="Confidence score 0-1", ge=0.0, le=1.0
-    )
-    # Domain-aware matching fields
-    product_family: Optional[str] = Field(
-        default=None, description="Product family: VEE-Easyfit, VKD DualBlock, FRIALEN, etc."
-    )
-    connection_type_matched: Optional[str] = Field(
-        default=None, description="Connection type from catalogue: Klebemuffe, Klebestutzen, etc."
-    )
-    d_matched: Optional[int] = Field(
-        default=None, description="Matched outer diameter (d/da) value in mm"
-    )
-    dn_verified: Optional[bool] = Field(
-        default=None, description="For valves: Was DN verified against catalogue row?"
     )
 
 

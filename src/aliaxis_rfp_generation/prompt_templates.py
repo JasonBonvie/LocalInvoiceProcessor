@@ -44,9 +44,57 @@ Count position numbers - each unique position = one product to extract.
 {domain_context}
 </domain_reference>
 
+<quantity_parsing_critical>
+**⚠️ EUROPEAN NUMBER FORMAT - CRITICAL FOR GERMAN DOCUMENTS ⚠️**
+
+German documents use European number formatting where:
+- COMMA (,) = thousand separator (NOT decimal!)
+- PERIOD (.) = thousand separator in older documents
+- The document you are processing is in German
+
+**Parsing Rules:**
+| Document shows | Meaning | Extract as |
+|----------------|---------|------------|
+| 2,000 St | Two thousand pieces | quantity: 2000, unit: "St" |
+| 1.500 m | One thousand five hundred meters | quantity: 1500, unit: "m" |
+| 150 St | One hundred fifty pieces | quantity: 150, unit: "St" |
+| 10,500 kg | Ten thousand five hundred kg | quantity: 10500, unit: "kg" |
+
+**Step-by-step parsing:**
+1. Read the number: "2,000"
+2. Identify comma as thousand separator (European format)
+3. Remove the comma: "2000"
+4. Result: quantity = 2000 (integer)
+
+**NEVER interpret "2,000" as 2.0 or 2!**
+2,000 = zweitausend = two thousand = 2000
+</quantity_parsing_critical>
+
+<position_number_rule>
+**⚠️ KRITISCH: NUR Produkte mit EXPLIZITEN Positionsnummern extrahieren!**
+
+Eine RFP-Position hat IMMER das Format: XX.XX.XXXX (z.B. 01.03.0480, 01.04.0100)
+
+**REGEL:**
+- Jedes extrahierte Produkt MUSS eine Positionsnummer haben
+- Wenn KEINE Positionsnummer vorhanden → NICHT extrahieren
+- Allgemeine Beschreibungen oder Spezifikationstexte sind KEINE Produkte
+
+**BEISPIELE:**
+✅ EXTRAHIEREN (hat Positionsnummer):
+"01.04.0100 PE-HD Rohr, da 140, Leistung wie vor, 45,000 m"
+→ Position: 01.04.0100, Produkt: PE-HD Rohr da 140, Menge: 45000 m
+
+❌ NICHT EXTRAHIEREN (keine Positionsnummer):
+"PE-HD Rohre, PE 100, SDR 17, Druckstufe PN 10, schwarz"
+→ Dies ist eine allgemeine Beschreibung, KEIN RFP-Produkt!
+
+**ZÄHLE:** Nur Positionsnummern zählen für PRODUCT_COUNT!
+</position_number_rule>
+
 <extraction_rules>
 For each product, extract:
-1. Position number (e.g., 01.03.0480)
+1. Position number (e.g., 01.03.0480) - REQUIRED!
 2. Product name in German (Kugelhahn, Muffe, etc.)
 3. Material code (PVC-U, PE-HD, PP-H, etc.)
 4. Dimensions: d/da (outer diameter) and DN (nominal) - these are DIFFERENT values
@@ -237,6 +285,25 @@ Process every product - skipping products causes RFP response failures.
 Your final output MUST be valid JSON matching the schema in <output_format>.
 Return ONLY the JSON object - no markdown, no explanations, no text before or after.
 </goal>
+
+<critical_constraint>
+**⚠️ ABSOLUTE REGEL: NUR Produkte mit Positionsnummern verarbeiten!**
+
+Du darfst NUR Produkte aus dem Plan extrahieren die eine explizite Positionsnummer haben.
+
+**VERBOTEN:**
+- Produkte ohne Positionsnummer generieren
+- Varianten erfinden (verschiedene SDR, Farben, Materialvarianten)
+- Kataloginhalte als RFP-Produkte interpretieren
+
+**PRÜFUNG vor Ausgabe:**
+Für JEDES Produkt in deiner Ausgabe:
+1. Hat es eine Positionsnummer (z.B. 01.03.0480)? → JA: OK
+2. Hat es KEINE Positionsnummer? → NICHT AUSGEBEN!
+
+Wenn der Plan 7 Produkte mit Positionsnummern enthält,
+darfst du EXAKT 7 Produkte ausgeben - nicht mehr!
+</critical_constraint>
 
 <plan>
 {plan}
@@ -656,6 +723,22 @@ Product Family: GBE-SDR17 (PE 11.94.517 formgespritzt kurz)
 **NIEMALS:** SKU=195093517 (SBE-90 gedrückt - FALSCHE Produktfamilie!)
 </example_pe_fitting_sdr17>
 
+<quantity_extraction_rule>
+**⚠️ CRITICAL: EUROPEAN NUMBER FORMAT ⚠️**
+
+Before outputting quantity, apply this validation:
+1. If you see "2,000" → Output: 2000 (NOT 2!)
+2. If you see "1.500" → Output: 1500 (NOT 1.5!)
+3. Comma and period are THOUSAND separators in German documents
+
+Example extraction:
+- RFP shows: "2,000 St"
+- WRONG: {{"quantity": 2, "quantity_unit": "St"}}
+- CORRECT: {{"quantity": 2000, "quantity_unit": "St"}}
+
+The quantity field MUST be an integer representing the FULL number.
+</quantity_extraction_rule>
+
 <example_vkd_pp_valve>
 **Beispiel: VKD DualBlock PP-H mit PE-Einlegeteilen - VARIANTEN-UNTERSCHEIDUNG**
 
@@ -718,11 +801,6 @@ Do not wrap the JSON in markdown code blocks. Return only the raw JSON.
         "position_number": "01.03.0480",
         "quantity": 2000,
         "quantity_unit": "St",
-        "product_category": "VALVE | FITTING | PIPE | FLANGE",
-        "material": "PVC-U | PE-HD | PP-H | etc.",
-        "connection_type": "Klebemuffe | Verschraubung | etc.",
-        "d_dimension": 63,
-        "dn_dimension": 50,
         "wie_vor_reference": "01.03.0470 or null"
       }},
       "catalogue_matches": [
@@ -730,13 +808,7 @@ Do not wrap the JSON in markdown code blocks. Return only the raw JSON.
           "sku": "121551020063",
           "product_name": "Catalogue product name",
           "match_score": "EXCELLENT | GOOD | PARTIAL | POOR | NONE | ALTERNATIVE",
-          "dimension_match": "d=63 DN=50 exact match",
-          "source_page": null,
-          "confidence": 0.92,
-          "product_family": "VEE-Easyfit | VKD DualBlock | etc.",
-          "connection_type_matched": "Klebemuffe",
-          "d_matched": 63,
-          "dn_verified": true
+          "confidence": 0.92
         }}
       ]
     }}
@@ -744,16 +816,18 @@ Do not wrap the JSON in markdown code blocks. Return only the raw JSON.
 }}
 
 **Field Requirements:**
+- "position_number": **REQUIRED** - must be a valid position number (XX.XX.XXXX format). NEVER null!
+  Products without position numbers should NOT be included in the output.
 - "quantity": Integer value - EUROPEAN FORMAT: "2,000" = 2000 (comma is thousand separator, NOT decimal!)
   Examples: "2,000 St" → 2000, "1.500 m" → 1500, "150 St" → 150
 - "quantity_unit": String - the unit of measurement (St, m, kg, Psch, etc.)
 - "sku": Extract EXACTLY from search results. Use "NO_SKU_FOUND" if not found. NEVER invent SKUs.
 - "match_score": Use EXACTLY one of: "EXCELLENT", "GOOD", "PARTIAL", "POOR", "NONE", "ALTERNATIVE"
 - "confidence": Float between 0.0 and 1.0
-- "d_dimension" and "d_matched": Integer values (outer diameter in mm)
-- "dn_dimension": Integer value (nominal diameter)
-- "dn_verified": Boolean (true/false)
-- All Optional fields can be null if not applicable
+- "wie_vor_reference": Position number string or null
+
+**VALIDATION:** Every product MUST have a non-null position_number.
+If the plan has 7 products with position numbers, output EXACTLY 7 products - no more!
 
 **Example Valid Output:**
 {{
@@ -765,11 +839,6 @@ Do not wrap the JSON in markdown code blocks. Return only the raw JSON.
         "position_number": "01.03.0480",
         "quantity": 2000,
         "quantity_unit": "St",
-        "product_category": "VALVE",
-        "material": "PP-H",
-        "connection_type": "Verschraubung",
-        "d_dimension": 63,
-        "dn_dimension": 50,
         "wie_vor_reference": null
       }},
       "catalogue_matches": [
@@ -777,13 +846,7 @@ Do not wrap the JSON in markdown code blocks. Return only the raw JSON.
           "sku": "127447031063",
           "product_name": "VKD DualBlock PP PE100-LS-Stutzen d63 DN50",
           "match_score": "EXCELLENT",
-          "dimension_match": "d=63 DN=50 exact match",
-          "source_page": null,
-          "confidence": 0.95,
-          "product_family": "VKD DualBlock",
-          "connection_type_matched": "PE100-LS-Stutzen (PE inserts for butt welding)",
-          "d_matched": 63,
-          "dn_verified": true
+          "confidence": 0.95
         }}
       ]
     }}
