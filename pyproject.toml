@@ -1,28 +1,40 @@
 [project]
-name = "aliaxis_rfp_generation"
-version = "0.1.0"
-description = "aliaxis_rfp_generation using crewAI"
+name = "po_invoice_reconciliation"
+version = "1.0.0"
+description = "PO and Invoice Reconciliation System using CrewAI"
 authors = [{ name = "Your Name", email = "you@example.com" }]
 requires-python = ">=3.10,<3.14"
 dependencies = [
-    "crewai[anthropic,google-genai]==1.6.1",
-    "boto3>=1.40.64",
-    "markdownify>=1.2.0",
-    "anthropic>=0.75.0",
-    "pandas>=2.3.3",
-    "pinecone>=8.0.0",
+    "crewai>=1.6.0",
     "unstructured-client>=0.30.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
 ]
 
 [project.scripts]
 kickoff = "aliaxis_rfp_generation.main:kickoff"
 run_crew = "aliaxis_rfp_generation.main:kickoff"
 plot = "aliaxis_rfp_generation.main:plot"
-run_with_trigger = "aliaxis_rfp_generation.main:run_with_trigger"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.hatch.build.targets.wheel]
+packages = ["src/aliaxis_rfp_generation"]
+
 [tool.crewai]
 type = "flow"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]

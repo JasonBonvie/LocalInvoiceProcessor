@@ -1,56 +1,140 @@
-# {{crew_name}} Crew
+# PO and Invoice Reconciliation System
 
-Welcome to the {{crew_name}} Crew project, powered by [crewAI](https://crewai.com). This template is designed to help you set up a multi-agent AI system with ease, leveraging the powerful and flexible framework provided by crewAI. Our goal is to enable your agents to collaborate effectively on complex tasks, maximizing their collective intelligence and capabilities.
+An intelligent document reconciliation system using CrewAI that automates the comparison of Purchase Orders and Invoices, identifies discrepancies, and provides actionable remediation suggestions.
+
+## Features
+
+- 🤖 **Crew-Based System**: Sequential crew with specialized agents for extraction and reconciliation
+- 📄 **Multi-Format Support**: Process PDF, DOCX, TXT, and other document formats via Unstructured API
+- ⚖️ **Configurable Tolerances**: Set percentage and absolute tolerance thresholds
+- 📊 **Detailed Reporting**: Generate comprehensive markdown reports with tables and visualizations
+- 💡 **Smart Remediation**: Intelligent suggestions for handling discrepancies
+- 🔍 **Line-Item Matching**: Automatic matching and comparison of individual line items
 
 ## Installation
 
-Ensure you have Python >=3.10 <3.14 installed on your system. This project uses [UV](https://docs.astral.sh/uv/) for dependency management and package handling, offering a seamless setup and execution experience.
+### Prerequisites
 
-First, if you haven't already, install uv:
+- Python 3.10+
+- Unstructured API key
+- OpenAI or Anthropic API key (for LLM agents)
 
+### Setup
+
+1. Clone the repository:
 ```bash
-pip install uv
+git clone <repository-url>
+cd aliaxis_rfp_generation
 ```
 
-Next, navigate to your project directory and install the dependencies:
-
-(Optional) Lock the dependencies and install them by using the CLI command:
+2. Install dependencies:
 ```bash
-crewai install
+pip install crewai unstructured-client
 ```
 
-### Customizing
+3. Set environment variables:
+```bash
+export UNSTRUCTURED_API_KEY='your-unstructured-api-key'
+export OPENAI_API_KEY='your-openai-api-key'  # or ANTHROPIC_API_KEY
+```
 
-**Add your `OPENAI_API_KEY` into the `.env` file**
+## Usage
 
-- Modify `src/aliaxis_rfp_generation/config/agents.yaml` to define your agents
-- Modify `src/aliaxis_rfp_generation/config/tasks.yaml` to define your tasks
-- Modify `src/aliaxis_rfp_generation/crew.py` to add your own logic, tools and specific args
-- Modify `src/aliaxis_rfp_generation/main.py` to add custom inputs for your agents and tasks
+### Using CrewAI Run
 
-## Running the Project
-
-To kickstart your flow and begin execution, run this from the root folder of your project:
-
+The simplest way to run reconciliation with default settings:
 ```bash
 crewai run
 ```
 
-This command initializes the aliaxis_rfp_generation Flow as defined in your configuration.
+This will use sample documents if available, or look for documents in the current directory.
 
-This example, unmodified, will run the create a `report.md` file with the output of a research on LLMs in the root folder.
+You can customize the documents and settings via environment variables:
+```bash
+export PO_PATH="path/to/po.pdf"
+export INVOICE_PATH="path/to/invoice.pdf"
+export TOLERANCE_PERCENTAGE="0.05"  # 5%
+export TOLERANCE_ABSOLUTE="100.0"   # $100
+crewai run
+```
 
-## Understanding Your Crew
+### Programmatic Usage
 
-The aliaxis_rfp_generation Crew is composed of multiple AI agents, each with unique roles, goals, and tools. These agents collaborate on a series of tasks, defined in `config/tasks.yaml`, leveraging their collective skills to achieve complex objectives. The `config/agents.yaml` file outlines the capabilities and configurations of each agent in your crew.
+```python
+from aliaxis_rfp_generation.flows.reconciliation_flow import run_reconciliation
+
+# Run reconciliation
+state = run_reconciliation(
+    po_path="path/to/po.pdf",
+    invoice_path="path/to/invoice.pdf",
+    tolerance_percentage=0.05,  # 5%
+    tolerance_absolute=100.0,    # $100
+    tolerance_rule="whichever_is_lower"
+)
+
+# Access results
+print(f"Discrepancies found: {len(state.discrepancies)}")
+print(f"Report: {state.reconciliation_report}")
+```
+
+## Project Structure
+
+```
+src/aliaxis_rfp_generation/
+├── reconciliation_types.py      # Data models for PO/Invoice/Discrepancies
+├── crews/
+│   └── reconciliation_crew.py   # Crew with sequential tasks for extraction and reconciliation
+├── config/
+│   └── tolerance.py             # Tolerance configuration and rules
+├── flows/
+│   └── reconciliation_flow.py   # Main orchestration flow
+├── utils/
+│   ├── document_processor.py    # Unstructured API integration
+│   └── markdown_report.py       # Report generation
+└── main.py                      # Entry point for crewai run
+
+samples/
+├── Example Data PO.png          # Example PO document
+└── Example Invoice.png          # Example Invoice document
+```
+
+## Tolerance Configuration
+
+The system applies configurable tolerance rules:
+
+- **Percentage Tolerance**: Default 5% of the value
+- **Absolute Tolerance**: Default $100
+- **Application Rule**: "whichever_is_lower" or "whichever_is_higher"
+
+Tolerance is applied uniformly across all fields using the configured percentage and absolute thresholds.
+
+## Output
+
+The system generates comprehensive markdown reports including:
+
+- Document summaries
+- Reconciliation tables with tolerance status
+- Line-by-line item comparisons
+- Categorized discrepancies by severity (High/Medium/Low)
+- Actionable remediation recommendations
+- Processing statistics
+
+Example output location: `output/reconciliation_reports/`
+
+## API Keys
+
+### Unstructured API
+Sign up at [unstructured.io](https://unstructured.io) to get your API key for document processing.
+
+### LLM Provider
+Choose one:
+- OpenAI: Get key from [platform.openai.com](https://platform.openai.com)
+- Anthropic: Get key from [console.anthropic.com](https://console.anthropic.com)
+
+## License
+
+MIT License
 
 ## Support
 
-For support, questions, or feedback regarding the {{crew_name}} Crew or crewAI.
-
-- Visit our [documentation](https://docs.crewai.com)
-- Reach out to us through our [GitHub repository](https://github.com/joaomdmoura/crewai)
-- [Join our Discord](https://discord.com/invite/X4JWnZnxPb)
-- [Chat with our docs](https://chatg.pt/DWjSBZn)
-
-Let's create wonders together with the power and simplicity of crewAI.
+For issues or questions, please open an issue in the repository.
